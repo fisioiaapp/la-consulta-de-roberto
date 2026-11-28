@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>La consulta de Roberto · Evidence Hub</title>
+<meta name="description" content="Roberto ha escondido tres regalos de Evidence Hub Pro en la consulta. Solo hay tres.">
+<meta property="og:title" content="Roberto ha escondido tres regalos en la consulta">
+<meta property="og:description" content="3, 2 y 1 meses de Evidence Hub Pro. Solo hay tres. El que llega primero, elige.">
+<meta name="theme-color" content="#0a1f4d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'%3E%3Crect width='240' height='240' rx='44' fill='%230a1f4d'/%3E%3Ccircle cx='98' cy='108' r='49' fill='none' stroke='%23d4af37' stroke-width='15'/%3E%3Cline x1='134' y1='144' x2='182' y2='192' stroke='%23d4af37' stroke-width='21'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;600;700;800&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --azul: #004aad; --noche: #0a1f4d; --tinta: #11265a; --azul-claro: #e8f0fc;
+    --oro: #d4af37; --oro-suave: #fbf3dc; --oro-oscuro: #9c7a12; --papel: #faf8f3;
+    --texto: #0b1730; --gris: #3d4555; --linea: #e3e6ee; --ok: #1f9d55; --mal: #d64545;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { overflow-x: hidden; background: var(--noche); color: var(--texto); font-family: Manrope, system-ui, sans-serif; -webkit-font-smoothing: antialiased; overscroll-behavior: none; }
+  button { font: inherit; }
+
+  /* Cabecera */
+  header { display: flex; align-items: center; gap: 10px; padding: 12px 16px 8px; color: #fff; }
+  .logo { font-weight: 800; font-size: 18px; letter-spacing: -0.03em; }
+  .logo span { color: var(--oro); }
+  .marcador { margin-left: auto; display: flex; gap: 6px; }
+  .premio { font: 700 12px/1 Manrope, sans-serif; padding: 6px 8px; border-radius: 999px; background: var(--oro); color: var(--noche); white-space: nowrap; transition: all .4s; }
+  .premio.cogido { background: transparent; color: #8090b8; text-decoration: line-through; box-shadow: inset 0 0 0 1px #33457a; }
+
+  /* Pista */
+  .pista { margin: 0 12px 10px; padding: 12px 14px; border-radius: 14px; background: var(--papel); box-shadow: 0 2px 0 var(--oro) inset; }
+  .pista .n { font: 700 11px/1 Manrope, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--oro-oscuro); }
+  .pista p { margin: 6px 0 8px; font: 400 17px/1.4 'Source Serif 4', Georgia, serif; }
+  .pista a { font-weight: 700; font-size: 13px; color: var(--azul); }
+
+  /* Escena */
+  .escena { position: relative; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .escena::-webkit-scrollbar { display: none; }
+  .escena svg { display: block; height: min(62vh, 560px); width: auto; min-width: 100%; }
+  .obj { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .obj:focus { outline: none; }
+  .obj:hover .contorno, .obj:focus-visible .contorno { stroke: var(--oro); stroke-width: 6; }
+  .contorno { fill: none; stroke: transparent; stroke-width: 6; transition: stroke .2s; pointer-events: none; }
+  .hit { fill: transparent; }
+  .meneo { animation: meneo .45s; transform-box: fill-box; transform-origin: 50% 100%; }
+  @keyframes meneo { 25% { transform: rotate(-2.5deg); } 60% { transform: rotate(2deg); } }
+  .puerta { transition: transform .6s cubic-bezier(.3,1.4,.5,1); transform-box: fill-box; transform-origin: 0% 50%; }
+  .abierta .puerta { transform: scaleX(-0.35); }
+  .cajon { transition: transform .4s; }
+  .abierto .cajon { transform: translateY(18px); }
+  .desliza { position: absolute; right: 12px; bottom: 12px; background: rgba(10,31,77,.85); color: #fff; font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 999px; pointer-events: none; transition: opacity .5s; }
+  .desliza.fuera { opacity: 0; }
+
+  /* Hoja de abajo */
+  .hoja { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; padding: 18px 18px calc(18px + env(safe-area-inset-bottom)); background: var(--papel); border-radius: 18px 18px 0 0; box-shadow: 0 -8px 30px rgba(0,0,0,.35); transform: translateY(110%); transition: transform .35s cubic-bezier(.2,.9,.3,1); max-width: 640px; margin: 0 auto; max-height: 86vh; overflow-y: auto; }
+  .hoja.visible { transform: none; }
+  .hoja h2 { margin: 0 0 6px; font: 400 26px/1.15 'Instrument Serif', Georgia, serif; }
+  .hoja p { margin: 0 0 12px; font: 400 16px/1.5 'Source Serif 4', Georgia, serif; color: var(--gris); }
+  .hoja .nota { background: var(--oro-suave); border-left: 4px solid var(--oro); padding: 10px 12px; border-radius: 6px; color: var(--texto); }
+  .btn { display: block; width: 100%; border: 0; border-radius: 12px; padding: 14px; background: var(--azul); color: #fff; font-weight: 800; font-size: 16px; cursor: pointer; text-align: center; text-decoration: none; }
+  .btn.sec { background: transparent; color: var(--azul); box-shadow: inset 0 0 0 2px var(--azul-claro); margin-top: 8px; }
+  .btn:disabled { opacity: .6; }
+  label { display: block; font-size: 13px; font-weight: 700; margin: 10px 0 4px; }
+  input[type=text], input[type=email] { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--linea); font: 500 16px Manrope, sans-serif; background: #fff; }
+  .legal { font-size: 12px; color: var(--gris); margin: 10px 0 14px; line-height: 1.4; }
+  .error { color: var(--mal); font-size: 14px; font-weight: 700; min-height: 1em; margin: 0 0 8px; }
+
+  /* Portada */
+  .portada { position: fixed; inset: 0; z-index: 20; background: var(--noche); color: #fff; display: flex; flex-direction: column; justify-content: center; padding: 28px; text-align: center; }
+  .portada.oculta { display: none; }
+  .portada .kicker { color: var(--oro); font-size: 12px; letter-spacing: .12em; font-weight: 700; text-transform: uppercase; }
+  .portada h1 { font: 400 clamp(38px, 10vw, 64px)/1.02 'Instrument Serif', Georgia, serif; margin: 14px 0; }
+  .portada h1 em { color: var(--oro); }
+  .portada p { font: 400 17px/1.5 'Source Serif 4', Georgia, serif; color: #c9d6f0; max-width: 460px; margin: 0 auto 10px; }
+  .portada .reglas { text-align: left; max-width: 420px; margin: 10px auto 22px; padding: 0; list-style: none; font-size: 15px; color: #dfe7f7; }
+  .portada .reglas li { margin: 8px 0; padding-left: 28px; position: relative; }
+  .portada .reglas b { color: var(--oro); position: absolute; left: 0; }
+  .portada .btn { max-width: 360px; margin: 0 auto; background: var(--oro); color: var(--noche); }
+
+  @media (max-width: 420px) { .logo { font-size: 16px; } .premio { font-size: 11px; padding: 5px 7px; } .marcador { gap: 4px; } }
+  .fuentes { color: #8fa0c8; font-size: 11px; padding: 12px 16px 24px; line-height: 1.5; }
+  .fuentes a { color: #b9c7e8; }
+  .confeti { position: fixed; inset: 0; pointer-events: none; z-index: 30; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+
+<section class="portada" id="portada">
+  <div class="kicker">Evidence Hub · Comunidad FisioIA</div>
+  <h1>Roberto ha escondido <em>tres regalos</em> en la consulta.</h1>
+  <p>Y no hay para todos.</p>
+  <ul class="reglas">
+    <li><b>1.</b> Tres pistas, tres escondites. Cada pista te lleva a la siguiente.</li>
+    <li><b>2.</b> Las pistas se resuelven con evidencia. Si dudas, pregúntaselo a Evidence Hub.</li>
+    <li><b>3.</b> El primero que encuentre el regalo se lleva 3 meses de Evidence Hub Pro; el segundo, 2; el tercero, 1.</li>
+  </ul>
+  <button class="btn" id="entrar">Entrar en la consulta</button>
+</section>
+
+<header>
+  <div class="logo">Evidence<span>Hub</span></div>
+  <div class="marcador" id="marcador" aria-live="polite">
+    <span class="premio" data-p="1">3 meses</span><span class="premio" data-p="2">2 meses</span><span class="premio" data-p="3">1 mes</span>
+  </div>
+</header>
+
+<div class="pista" id="pista" aria-live="polite">
+  <div class="n" id="pistaN">Pista 1 de 3</div>
+  <p id="pistaTxt"></p>
+  <a href="https://evidencehub.fisioia.app" target="_blank" rel="noopener">¿Dudas? Pregúntaselo a Evidence Hub ↗</a>
+</div>
+
+<div class="escena" id="escena">
+<svg viewBox="0 0 2000 1000" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="La consulta de fisioterapia de Roberto">
+  <defs>
+    <linearGradient id="pared" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3efe6"/><stop offset="1" stop-color="#e9e3d6"/></linearGradient>
+    <linearGradient id="suelo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9a77c"/><stop offset="1" stop-color="#b08a5e"/></linearGradient>
+    <pattern id="tarima" width="200" height="300" patternUnits="userSpaceOnUse"><rect width="200" height="300" fill="url(#suelo)"/><path d="M0 0V300M100 0V300" stroke="#a5805a" stroke-width="2"/></pattern>
+  </defs>
+
+  <!-- Pared y suelo -->
+  <rect width="2000" height="720" fill="url(#pared)"/>
+  <rect y="720" width="2000" height="280" fill="url(#tarima)"/>
+  <rect y="700" width="2000" height="24" fill="#d8cfbe"/>
+  <rect y="430" width="2000" height="10" fill="#e0d8c6"/>
+
+  <!-- Ventana -->
+  <g class="obj" data-obj="ventana" tabindex="0" role="button" aria-label="Ventana">
+    <rect x="540" y="120" width="300" height="250" rx="6" fill="#bcd6ee" stroke="#fff" stroke-width="14"/>
+    <path d="M690 120V370M540 245H840" stroke="#fff" stroke-width="10"/>
+    <path d="M560 150l30 60M610 140l30 60M720 160l30 60M770 150l30 60M600 260l30 60M760 270l30 60" stroke="#8fb3d6" stroke-width="4" stroke-linecap="round"/>
+    <rect class="contorno" x="530" y="110" width="320" height="270" rx="10"/>
+    <rect class="hit" x="530" y="110" width="320" height="270"/>
+  </g>
+
+  <!-- Cuadro / título -->
+  <g class="obj" data-obj="cuadro" tabindex="0" role="button" aria-label="Título enmarcado">
+    <g transform="rotate(-3 1000 210)">
+      <rect x="900" y="150" width="200" height="130" fill="#7a5a3a"/>
+      <rect x="914" y="164" width="172" height="102" fill="#fffdf6"/>
+      <path d="M940 190h120M950 210h100M960 230h80" stroke="#c9c2b0" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="1060" cy="248" r="10" fill="#d4af37"/>
+    </g>
+    <rect class="contorno" x="890" y="135" width="220" height="160" rx="8"/>
+    <rect class="hit" x="890" y="135" width="220" height="160"/>
+  </g>
+
+  <!-- Perchero con bata -->
+  <g class="obj" data-obj="bata" tabindex="0" role="button" aria-label="Bata en el perchero">
+    <rect x="128" y="160" width="10" height="560" fill="#6b4e34"/>
+    <rect x="90" y="710" width="86" height="14" rx="7" fill="#6b4e34"/>
+    <path d="M133 170l-40 30M133 170l40 30" stroke="#6b4e34" stroke-width="8" stroke-linecap="round"/>
+    <path d="M70 215q63-25 126 0l18 330h-162z" fill="#fff" stroke="#d9dde6" stroke-width="3"/>
+    <path d="M133 205v340" stroke="#d9dde6" stroke-width="3"/>
+    <rect x="80" y="420" width="38" height="44" rx="4" fill="#f1f3f7" stroke="#d9dde6" stroke-width="2"/>
+    <path d="M88 418v-18M96 418v-12" stroke="#004aad" stroke-width="4" stroke-linecap="round"/>
+    <rect class="contorno" x="55" y="160" width="175" height="570" rx="10"/>
+    <rect class="hit" x="55" y="160" width="175" height="570"/>
+  </g>
+
+  <!-- Esqueleto -->
+  <g class="obj" data-obj="esqueleto" tabindex="0" role="button" aria-label="Esqueleto">
+    <rect x="360" y="690" width="110" height="14" rx="7" fill="#7d8597"/>
+    <rect x="412" y="560" width="6" height="135" fill="#7d8597"/>
+    <circle cx="415" cy="235" r="34" fill="#f6f1e4" stroke="#cfc6b0" stroke-width="3"/>
+    <circle cx="403" cy="232" r="7" fill="#3d4555"/><circle cx="427" cy="232" r="7" fill="#3d4555"/>
+    <path d="M404 252h22" stroke="#3d4555" stroke-width="3"/>
+    <path d="M415 270v170" stroke="#f6f1e4" stroke-width="10"/>
+    <path d="M385 295q30-12 60 0M383 320q32-12 64 0M385 345q30-12 60 0M389 370q26-10 52 0" stroke="#f6f1e4" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <path d="M378 290l-25 90l10 90M452 290l25 90l-10 90" stroke="#f6f1e4" stroke-width="8" fill="none" stroke-linecap="round"/>
+    <path d="M388 440q27 25 54 0" stroke="#f6f1e4" stroke-width="12" fill="none" stroke-linecap="round"/>
+    <path d="M398 455l-8 130l4 100M432 455l8 130l-4 100" stroke="#f6f1e4" stroke-width="9" fill="none" stroke-linecap="round"/>
+    <rect class="contorno" x="340" y="190" width="150" height="520" rx="10"/>
+    <rect class="hit" x="340" y="190" width="150" height="520"/>
+  </g>
+
+  <!-- Maceta -->
+  <g class="obj" data-obj="maceta" tabindex="0" role="button" aria-label="Maceta">
+    <path d="M610 650h80l-10 70h-60z" fill="#c46b45"/>
+    <path d="M650 650q-60-60-40-150M650 650q-10-90 30-160M650 650q50-50 70-120M650 650q-40-40-80-60" stroke="#3f8a4f" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <g fill="#4fa261"><ellipse cx="612" cy="505" rx="18" ry="10" transform="rotate(-50 612 505)"/><ellipse cx="682" cy="492" rx="18" ry="10" transform="rotate(30 682 492)"/><ellipse cx="718" cy="532" rx="18" ry="10"/><ellipse cx="572" cy="592" rx="18" ry="10"/><ellipse cx="640" cy="575" rx="15" ry="9" transform="rotate(-20 640 575)"/></g>
+    <rect class="contorno" x="555" y="470" width="180" height="260" rx="10"/>
+    <rect class="hit" x="555" y="470" width="180" height="260"/>
+  </g>
+
+  <!-- Camilla con toalla -->
+  <g class="obj" data-obj="camilla" tabindex="0" role="button" aria-label="Camilla">
+    <rect x="770" y="560" width="440" height="56" rx="14" fill="#2b4a7a"/>
+    <rect x="1150" y="545" width="80" height="40" rx="12" fill="#2b4a7a"/>
+    <path d="M840 566h230q20 0 20 20v14h-270v-14q0-20 20-20z" fill="#fff" stroke="#d9dde6" stroke-width="2"/>
+    <path d="M840 600v14M870 600v14M900 600v14M930 600v14M960 600v14M990 600v14M1020 600v14M1050 600v14" stroke="#d9dde6" stroke-width="2"/>
+    <rect x="810" y="616" width="16" height="104" fill="#7d8597"/><rect x="1160" y="616" width="16" height="104" fill="#7d8597"/>
+    <rect x="800" y="660" width="386" height="10" fill="#7d8597"/>
+    <rect class="contorno" x="760" y="535" width="480" height="100" rx="16"/>
+    <rect class="hit" x="760" y="535" width="480" height="100"/>
+  </g>
+
+  <!-- Taburete bajo la camilla -->
+  <g class="obj" data-obj="taburete" tabindex="0" role="button" aria-label="Taburete">
+    <ellipse cx="960" cy="752" rx="58" ry="16" fill="#3d4555"/>
+    <rect x="955" y="752" width="10" height="60" fill="#7d8597"/>
+    <path d="M915 830l45-18l45 18" stroke="#3d4555" stroke-width="8" fill="none" stroke-linecap="round"/>
+    <circle cx="915" cy="834" r="7" fill="#222"/><circle cx="1005" cy="834" r="7" fill="#222"/>
+    <rect class="contorno" x="890" y="725" width="140" height="125" rx="10"/>
+    <rect class="hit" x="890" y="725" width="140" height="125"/>
+  </g>
+
+  <!-- Fitball -->
+  <g class="obj" data-obj="fitball" tabindex="0" role="button" aria-label="Fitball">
+    <circle cx="300" cy="800" r="92" fill="#5b8def"/>
+    <path d="M230 742q70-40 150 10" stroke="#8fb0f5" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <rect class="contorno" x="200" y="700" width="200" height="200" rx="100"/>
+    <rect class="hit" x="200" y="700" width="200" height="200"/>
+  </g>
+
+  <!-- Foam roller -->
+  <g class="obj" data-obj="rodillo" tabindex="0" role="button" aria-label="Rodillo de espuma">
+    <rect x="460" y="860" width="210" height="62" rx="31" fill="#2fb39a"/>
+    <ellipse cx="670" cy="891" rx="16" ry="31" fill="#23907c"/>
+    <path d="M500 868v46M540 868v46M580 868v46M620 868v46" stroke="#29a08a" stroke-width="6"/>
+    <rect class="contorno" x="450" y="850" width="240" height="82" rx="30"/>
+    <rect class="hit" x="450" y="850" width="240" height="82"/>
+  </g>
+
+  <!-- Aparato de ultrasonidos en su carrito (PISTA 2) -->
+  <g class="obj" data-obj="ultrasonidos" tabindex="0" role="button" aria-label="Aparato de ultrasonidos en su carrito">
+    <rect x="1280" y="590" width="150" height="12" fill="#7d8597"/>
+    <rect x="1288" y="600" width="10" height="110" fill="#7d8597"/><rect x="1412" y="600" width="10" height="110" fill="#7d8597"/>
+    <rect x="1280" y="665" width="150" height="10" fill="#7d8597"/>
+    <circle cx="1293" cy="716" r="9" fill="#222"/><circle cx="1417" cy="716" r="9" fill="#222"/>
+    <rect x="1292" y="490" width="126" height="100" rx="12" fill="#e6ebf3" stroke="#b7c0d0" stroke-width="3"/>
+    <rect x="1306" y="504" width="70" height="40" rx="4" fill="#1d3a6b"/>
+    <text x="1341" y="531" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="18" fill="#7fe0c4">1MHz</text>
+    <circle cx="1396" cy="514" r="9" fill="#d4af37"/><circle cx="1396" cy="540" r="9" fill="#b7c0d0"/>
+    <rect x="1306" y="556" width="98" height="18" rx="4" fill="#c9d2e1"/>
+    <path d="M1418 560q40 10 30 60t-25 40" stroke="#3d4555" stroke-width="5" fill="none"/>
+    <rect x="1410" y="652" width="30" height="16" rx="6" fill="#3d4555"/>
+    <rect x="1300" y="630" width="26" height="34" rx="5" fill="#9fd3f0"/>
+    <rect class="contorno" x="1270" y="480" width="185" height="250" rx="12"/>
+    <rect class="hit" x="1270" y="480" width="185" height="250"/>
+  </g>
+
+  <!-- Cajonera con ordenador -->
+  <g class="obj" data-obj="ordenador" tabindex="0" role="button" aria-label="Ordenador">
+    <rect x="1505" y="395" width="160" height="104" rx="8" fill="#22262e"/>
+    <rect x="1514" y="404" width="142" height="84" rx="3" fill="#e8f0fc"/>
+    <path d="M1524 418h60M1524 432h100M1524 446h80M1524 460h110M1524 474h70" stroke="#9fb3d6" stroke-width="5" stroke-linecap="round"/>
+    <rect x="1575" y="499" width="20" height="22" fill="#22262e"/><rect x="1550" y="519" width="70" height="8" rx="3" fill="#22262e"/>
+    <rect class="contorno" x="1495" y="385" width="180" height="150" rx="10"/>
+    <rect class="hit" x="1495" y="385" width="180" height="150"/>
+  </g>
+  <rect x="1480" y="527" width="210" height="16" rx="4" fill="#8a6440"/>
+  <rect x="1488" y="543" width="194" height="177" fill="#a37b52"/>
+  <g class="obj" data-obj="cajon1" tabindex="0" role="button" aria-label="Cajón de arriba">
+    <rect x="1494" y="552" width="182" height="46" fill="#7a5a3a"/>
+    <g class="cajon"><rect x="1496" y="550" width="178" height="48" rx="3" fill="#b88b5d"/><rect x="1565" y="568" width="40" height="8" rx="4" fill="#5a4129"/></g>
+    <rect class="contorno" x="1490" y="546" width="190" height="56" rx="4"/>
+    <rect class="hit" x="1490" y="546" width="190" height="56"/>
+  </g>
+  <g class="obj" data-obj="cajon2" tabindex="0" role="button" aria-label="Cajón del medio">
+    <rect x="1494" y="608" width="182" height="46" fill="#7a5a3a"/>
+    <g class="cajon"><rect x="1496" y="606" width="178" height="48" rx="3" fill="#b88b5d"/><rect x="1565" y="624" width="40" height="8" rx="4" fill="#5a4129"/></g>
+    <rect class="contorno" x="1490" y="602" width="190" height="56" rx="4"/>
+    <rect class="hit" x="1490" y="602" width="190" height="56"/>
+  </g>
+  <g class="obj" data-obj="cajon3" tabindex="0" role="button" aria-label="Cajón de abajo">
+    <rect x="1494" y="664" width="182" height="46" fill="#7a5a3a"/>
+    <g class="cajon"><rect x="1496" y="662" width="178" height="48" rx="3" fill="#b88b5d"/><rect x="1565" y="680" width="40" height="8" rx="4" fill="#5a4129"/></g>
+    <rect class="contorno" x="1490" y="658" width="190" height="56" rx="4"/>
+    <rect class="hit" x="1490" y="658" width="190" height="56"/>
+  </g>
+
+  <!-- Nevera pequeña (PISTA 1) -->
+  <g class="obj" data-obj="nevera" tabindex="0" role="button" aria-label="Nevera pequeña">
+    <rect x="1730" y="470" width="170" height="250" rx="12" fill="#cfd8e6"/>
+    <rect x="1742" y="482" width="146" height="226" rx="6" fill="#eef3fa"/>
+    <rect x="1752" y="540" width="56" height="34" rx="8" fill="#9fd3f0"/><rect x="1816" y="540" width="56" height="34" rx="8" fill="#9fd3f0"/>
+    <rect x="1760" y="610" width="110" height="6" fill="#cfd8e6"/>
+    <rect x="1770" y="626" width="34" height="60" rx="6" fill="#f0c674"/>
+    <g class="puerta"><rect x="1730" y="470" width="170" height="250" rx="12" fill="#f4f7fb" stroke="#cfd8e6" stroke-width="4"/><rect x="1872" y="540" width="10" height="90" rx="5" fill="#b7c0d0"/><rect x="1760" y="500" width="64" height="48" rx="3" fill="#fff8d6" transform="rotate(-6 1792 524)"/><path d="M1768 516h44M1768 528h34" stroke="#c9b25a" stroke-width="3" transform="rotate(-6 1792 524)"/></g>
+    <rect class="contorno" x="1720" y="460" width="190" height="270" rx="14"/>
+    <rect class="hit" x="1720" y="460" width="190" height="270"/>
+  </g>
+
+  <!-- Papelera -->
+  <g class="obj" data-obj="papelera" tabindex="0" role="button" aria-label="Papelera">
+    <path d="M1225 760h90l-10 120h-70z" fill="#8a93a6"/>
+    <path d="M1240 772l6 100M1270 772v100M1300 772l-6 100" stroke="#7a8296" stroke-width="3"/>
+    <path d="M1240 760q10-25 30-10q15-20 35 5" fill="#fff" stroke="#d9dde6" stroke-width="2"/>
+    <rect class="contorno" x="1212" y="730" width="116" height="160" rx="10"/>
+    <rect class="hit" x="1212" y="730" width="116" height="160"/>
+  </g>
+
+  <!-- Silla de pacientes -->
+  <g class="obj" data-obj="silla" tabindex="0" role="button" aria-label="Silla">
+    <rect x="1440" y="790" width="130" height="22" rx="8" fill="#004aad"/>
+    <rect x="1550" y="680" width="20" height="120" rx="8" fill="#004aad"/>
+    <path d="M1452 812l-8 110M1558 812l8 110" stroke="#3d4555" stroke-width="8" stroke-linecap="round"/>
+    <rect class="contorno" x="1425" y="670" width="160" height="265" rx="10"/>
+    <rect class="hit" x="1425" y="670" width="160" height="265"/>
+  </g>
+
+  <!-- Escalón de madera (REGALO) -->
+  <g class="obj" data-obj="escalon" tabindex="0" role="button" aria-label="Escalón de madera">
+    <path d="M1700 900h250v-70h-250z" fill="#b88b5d"/>
+    <path d="M1700 830l18-20h250l-18 20z" fill="#d2a777"/>
+    <path d="M1950 830l18-20v70l-18 20z" fill="#8a6440"/>
+    <path d="M1720 850h210M1720 875h210" stroke="#a37b52" stroke-width="3"/>
+    <g id="sobre" opacity="0"><rect x="1780" y="760" width="90" height="60" rx="6" fill="#d4af37"/><path d="M1780 762l45 32l45-32" stroke="#9c7a12" stroke-width="4" fill="none"/></g>
+    <rect class="contorno" x="1690" y="790" width="290" height="125" rx="10"/>
+    <rect class="hit" x="1690" y="790" width="290" height="125"/>
+  </g>
+</svg>
+<div class="desliza" id="desliza">Desliza para ver toda la consulta →</div>
+</div>
+
+<div class="fuentes">
+  Fuentes de las pistas: Dubois B, Esculier JF. <a href="https://doi.org/10.1136/bjsports-2019-101253" target="_blank" rel="noopener">Soft-tissue injuries simply need PEACE and LOVE</a>. Br J Sports Med 2020;54:72-73 ·
+  NICE. <a href="https://www.nice.org.uk/guidance/ng59" target="_blank" rel="noopener">Low back pain and sciatica in over 16s (NG59)</a>, 2016 ·
+  Alfredson H et al. <a href="https://doi.org/10.1177/03635465980260030301" target="_blank" rel="noopener">Heavy-load eccentric calf muscle training for the treatment of chronic Achilles tendinosis</a>. Am J Sports Med 1998;26:360-366.<br>
+  Bases: un premio por persona; ganan los tres primeros en encontrar el regalo y dejar sus datos. El Pro se activa en la cuenta de Evidence Hub con ese email. Organiza FisioIA.
+</div>
+
+<div class="hoja" id="hoja" role="dialog" aria-modal="false" aria-labelledby="hojaT">
+  <h2 id="hojaT"></h2>
+  <div id="hojaC"></div>
+</div>
+
+<canvas class="confeti" id="confeti"></canvas>
+
+<script>
+const SUPABASE = "https://gsbnjszexdhypyrbewxu.supabase.co";
+const CLAVE = "sb_publishable_ZKYw3OaavUQ1b3ImVmgCeA_mU35ykRY";
+const LLAVE = ["nevera", "ultrasonidos", "escalon"];
+
+const PISTAS = [
+  "Lo primero lo escondí donde guardas lo que el PEACE & LOVE (2020) dejó fuera de la receta del esguince agudo.",
+  "La siguiente pista está dentro del aparato que la guía NICE de lumbalgia (NG59) dice que no ofrezcas.",
+  "Y el regalo está donde Alfredson (1998) ponía a sus pacientes a bajar el talón despacito.",
+];
+const ACIERTOS = [
+  { t: "¡Hielo! Bueno, la nevera.", c: "En una bolsa de frío hay una nota pegada con celo:", nota: "«Has visto que el hielo ya ni sale en el acrónimo. PEACE & LOVE: proteger, elevar, evitar antiinflamatorios, comprimir y educar; luego carga, optimismo, vascularización y ejercicio. Toma la siguiente pista». — Roberto" },
+  { t: "Dentro del ultrasonidos…", c: "Levantas la tapa del gel y aparece otra nota:", nota: "«La NICE lo dice claro: para la lumbalgia, ni ultrasonidos, ni TENS, ni interferenciales. Para algo tenía que servir el aparato: es un escondite estupendo». — Roberto" },
+];
+const PISTAZOS = {
+  ventana: "Fuera llueve. Dentro, una búsqueda del tesoro. Sigue.",
+  cuadro: "El título de Roberto. Lo enmarcó él mismo y está torcido desde el primer día.",
+  bata: "En el bolsillo de la bata: tres bolígrafos sin tinta y un ticket del Mercadona. Roberto, por favor.",
+  esqueleto: "El esqueleto te mira. Le falta un metacarpiano desde 2019 y nadie sabe dónde está.",
+  maceta: "Un poto. Sobrevive a todo, como los bonos de diez sesiones.",
+  camilla: "Levantas la toalla: una horquilla de Marisa y nada más.",
+  taburete: "Debajo del taburete, una pelota de tenis. Diagnóstico: no es el regalo.",
+  fitball: "Lo tocas y rueda hasta debajo de la camilla. Bien hecho.",
+  rodillo: "Un foam roller. Lleva la marca de los gemelos de medio barrio.",
+  ultrasonidos: "Un aparato de ultrasonidos con el gel reseco. Lleva aquí más años que la camilla.",
+  ordenador: "La agenda abierta: martes, siete pacientes y un «llamar a la gestoría» subrayado tres veces.",
+  cajon1: "Agujas de punción, contadas. Aquí no se esconde nada, que esto es serio.",
+  cajon2: "Hojas de ejercicios impresas. Las mismas desde 2014.",
+  cajon3: "Cables. Muchos cables. Ninguno sirve para nada que exista hoy.",
+  nevera: "Bolsas de frío y el táper de Roberto. Nada más.",
+  papelera: "Un borrador de guion de Roberto hecho una bola. Mejor no leerlo.",
+  silla: "Debajo de la silla, un chicle. Ni lo toques.",
+  escalon: "Un escalón de madera. Ahora mismo no te dice nada.",
+};
+
+if (location.hash === "#reiniciar") { localStorage.removeItem("ehRegalosPaso"); localStorage.removeItem("ehRegalosReclamado"); sessionStorage.clear(); history.replaceState(null, "", location.pathname); }
+let paso = Number(localStorage.getItem("ehRegalosPaso") || 0); // 0, 1, 2: pista activa; 3: regalo encontrado
+let reclamado = JSON.parse(localStorage.getItem("ehRegalosReclamado") || "null");
+
+const $ = (id) => document.getElementById(id);
+const hoja = $("hoja");
+
+function pintarPista() {
+  if (paso >= 3) {
+    $("pistaN").textContent = "Regalo encontrado";
+    $("pistaTxt").textContent = reclamado ? "Ya tienes tu premio apuntado." : "Deja tu nombre y tu email antes de que vuele.";
+  } else {
+    $("pistaN").textContent = `Pista ${paso + 1} de 3`;
+    $("pistaTxt").textContent = PISTAS[paso];
+  }
+}
+
+function abrirHoja(titulo, nodos) {
+  $("hojaT").textContent = titulo;
+  const c = $("hojaC");
+  c.replaceChildren(...nodos);
+  hoja.classList.add("visible");
+}
+function cerrarHoja() { hoja.classList.remove("visible"); }
+function el(tag, props = {}, ...hijos) {
+  const e = document.createElement(tag);
+  Object.assign(e, props);
+  for (const h of hijos) e.append(h);
+  return e;
+}
+const botonCerrar = (txt = "Seguir buscando") => el("button", { className: "btn sec", textContent: txt, onclick: cerrarHoja });
+
+function tocar(g) {
+  const id = g.dataset.obj;
+  g.classList.remove("meneo"); void g.getBBox(); g.classList.add("meneo");
+  if (id === "nevera" || id.startsWith("cajon")) g.classList.add(id === "nevera" ? "abierta" : "abierto");
+
+  if (paso < 3 && id === LLAVE[paso]) {
+    if (paso < 2) {
+      const a = ACIERTOS[paso];
+      paso++; localStorage.setItem("ehRegalosPaso", paso); pintarPista();
+      abrirHoja(a.t, [el("p", { textContent: a.c }), el("p", { className: "nota", textContent: a.nota }), el("button", { className: "btn", textContent: "Ver la siguiente pista", onclick: () => { cerrarHoja(); $("pista").scrollIntoView({ behavior: "smooth" }); } })]);
+    } else {
+      paso = 3; localStorage.setItem("ehRegalosPaso", paso); pintarPista();
+      $("sobre").setAttribute("opacity", "1");
+      confeti();
+      formulario();
+    }
+    return;
+  }
+  if (paso >= 3 && id === "escalon") { reclamado ? mostrarResultado(reclamado) : formulario(); return; }
+  abrirHoja("Nada por aquí", [el("p", { textContent: PISTAZOS[id] || "Nada." }), botonCerrar()]);
+}
+
+function formulario() {
+  const nombre = el("input", { type: "text", id: "fNombre", autocomplete: "name", required: true, maxLength: 80 });
+  const email = el("input", { type: "email", id: "fEmail", autocomplete: "email", required: true, maxLength: 160 });
+  const err = el("p", { className: "error" });
+  const enviar = el("button", { className: "btn", type: "submit", textContent: "¡Es mío!" });
+  const form = el("form", {},
+    el("label", { htmlFor: "fNombre", textContent: "Tu nombre" }), nombre,
+    el("label", { htmlFor: "fEmail", textContent: "Tu email (con el que usarás Evidence Hub)" }), email,
+    el("p", { className: "legal", textContent: "Usamos tu nombre y tu email solo para activarte el premio en Evidence Hub. Nada de listas ni de spam." }),
+    err, enviar);
+  form.onsubmit = async (ev) => {
+    ev.preventDefault();
+    err.textContent = ""; enviar.disabled = true; enviar.textContent = "Comprobando quién ha llegado antes…";
+    try {
+      const r = await rpc("regalos_reclamar", { p_nombre: nombre.value, p_email: email.value, p_llave: LLAVE.join("-") });
+      if (r.ok) { reclamado = r; localStorage.setItem("ehRegalosReclamado", JSON.stringify(r)); pintarPista(); mostrarResultado(r); }
+      else if (r.motivo === "agotado") { mostrarAgotado(); }
+      else { err.textContent = "Revisa el nombre y el email."; enviar.disabled = false; enviar.textContent = "¡Es mío!"; }
+      estado();
+    } catch {
+      err.textContent = "No hay conexión. Vuelve a intentarlo, que el regalo sigue ahí."; enviar.disabled = false; enviar.textContent = "¡Es mío!";
+    }
+  };
+  abrirHoja("¡Un sobre dorado debajo del escalón!", [el("p", { textContent: "Alfredson y sus excéntricos en escalón: lo tenías. Dentro del sobre pone «Evidence Hub Pro». Corre, que hay más gente buscando." }), form]);
+}
+
+function mostrarResultado(r) {
+  const meses = r.meses === 1 ? "1 mes" : `${r.meses} meses`;
+  const pos = ["", "el primero", "el segundo", "el tercero"][r.puesto] || "";
+  abrirHoja(r.repetido ? "Ya lo tenías apuntado" : `¡${meses} de Evidence Hub Pro!`, [
+    el("p", { textContent: r.repetido ? `Tu premio sigue siendo tuyo: ${meses} de Evidence Hub Pro.` : `Has sido ${pos} en encontrarlo. Te activamos el Pro en la cuenta de Evidence Hub con el email que nos has dado (si aún no la tienes, créala con ese mismo email).` }),
+    el("a", { className: "btn", href: "https://evidencehub.fisioia.app", target: "_blank", rel: "noopener", textContent: "Ir a Evidence Hub" }),
+    el("p", { className: "legal", textContent: "Y no digas en el grupo dónde estaba, que aún quedan valientes buscando." }),
+    botonCerrar("Cerrar"),
+  ]);
+}
+function mostrarAgotado() {
+  abrirHoja("Por los pelos…", [
+    el("p", { textContent: "Lo has encontrado, pero los tres regalos ya tienen dueño. Lo que sí tienes gratis es Evidence Hub: pregúntale lo que quieras como lo harías en consulta." }),
+    el("a", { className: "btn", href: "https://evidencehub.fisioia.app", target: "_blank", rel: "noopener", textContent: "Probar Evidence Hub" }),
+    botonCerrar("Cerrar"),
+  ]);
+}
+
+async function rpc(nombre, cuerpo) {
+  const res = await fetch(`${SUPABASE}/rest/v1/rpc/${nombre}`, {
+    method: "POST",
+    headers: { apikey: CLAVE, "Content-Type": "application/json" },
+    body: JSON.stringify(cuerpo),
+  });
+  if (!res.ok) throw new Error(String(res.status));
+  return res.json();
+}
+async function estado() {
+  try {
+    const filas = await rpc("regalos_estado", {});
+    for (const f of filas) document.querySelector(`.premio[data-p="${Number(f.puesto)}"]`)?.classList.toggle("cogido", Boolean(f.cogido));
+  } catch {}
+}
+
+/* Confeti dorado, sin librerías */
+function confeti() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const cv = $("confeti"), cx = cv.getContext("2d");
+  cv.width = innerWidth; cv.height = innerHeight;
+  const ps = Array.from({ length: 140 }, () => ({ x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * .5, v: 2 + Math.random() * 4, r: Math.random() * 6.28, s: 4 + Math.random() * 6, c: ["#d4af37", "#fbf3dc", "#004aad", "#fff"][Math.floor(Math.random() * 4)] }));
+  let t = 0;
+  (function f() {
+    cx.clearRect(0, 0, cv.width, cv.height);
+    for (const p of ps) { p.y += p.v; p.x += Math.sin(p.y / 30); p.r += .1; cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r); cx.fillStyle = p.c; cx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); cx.restore(); }
+    if (++t < 220) requestAnimationFrame(f); else cx.clearRect(0, 0, cv.width, cv.height);
+  })();
+}
+
+/* Arranque */
+for (const g of document.querySelectorAll(".obj")) {
+  g.addEventListener("click", () => tocar(g));
+  g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tocar(g); } });
+}
+$("entrar").onclick = () => { $("portada").classList.add("oculta"); sessionStorage.setItem("ehRegalosDentro", "1"); };
+if (sessionStorage.getItem("ehRegalosDentro") || paso > 0) $("portada").classList.add("oculta");
+if (paso >= 3) $("sobre").setAttribute("opacity", "1");
+const esc = $("escena");
+esc.addEventListener("scroll", () => $("desliza").classList.add("fuera"), { once: true });
+if (esc.scrollWidth <= esc.clientWidth + 4) $("desliza").classList.add("fuera");
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") cerrarHoja(); });
+pintarPista();
+estado();
+setInterval(estado, 15000);
+</script>
+</body>
+</html>
