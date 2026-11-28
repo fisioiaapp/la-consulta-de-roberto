@@ -56,6 +56,16 @@
   .hoja.visible { transform: none; }
   .hoja::before { content: ""; display: block; width: 40px; height: 4px; border-radius: 2px; background: var(--linea); margin: -8px auto 12px; }
   .hoja h2 { margin: 0 0 8px; font: 400 27px/1.12 'Instrument Serif', Georgia, serif; }
+  .hoja.con-icono h2 { text-align: center; }
+  .icono-hoja { width: 96px; height: 96px; margin: -2px auto 12px; border-radius: 26px; background: #fff; box-shadow: 0 10px 26px rgba(10,31,77,.16), 0 0 0 1px var(--linea); display: grid; place-items: center; animation: aparece .55s cubic-bezier(.2,1.5,.4,1) both; }
+  .icono-hoja img { width: 86px; height: 86px; border-radius: 22px; display: block; }
+  .icono-hoja.oro { box-shadow: 0 10px 26px rgba(156,122,18,.25), 0 0 0 3px var(--oro); }
+  .icono-hoja.ganador { width: 132px; height: 132px; border-radius: 50%; background: radial-gradient(circle, #ffffff 55%, #e3f4ea 100%); box-shadow: 0 0 0 10px rgba(31,157,85,.12), 0 0 0 22px rgba(31,157,85,.06), 0 14px 30px rgba(19,112,58,.25); animation: aparece .7s cubic-bezier(.2,1.6,.4,1) both, latidoVerde 2.2s .8s ease-in-out infinite; }
+  .icono-hoja.ganador img { width: 118px; height: 118px; border-radius: 50%; }
+  @keyframes aparece { 0% { transform: scale(.3) rotate(-12deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
+  @keyframes latidoVerde { 50% { box-shadow: 0 0 0 14px rgba(31,157,85,.16), 0 0 0 30px rgba(31,157,85,.05), 0 14px 30px rgba(19,112,58,.25); } }
+  .hoja .etiqueta { display: block; width: max-content; margin: -4px auto 10px; font: 800 11px/1 Manrope, sans-serif; letter-spacing: .12em; text-transform: uppercase; padding: 6px 10px; border-radius: 999px; background: var(--oro-suave); color: var(--oro-oscuro); }
+  .hoja .etiqueta.verde { background: #e3f4ea; color: #13703a; }
   .hoja p { margin: 0 0 12px; font: 400 16px/1.5 'Source Serif 4', Georgia, serif; color: var(--gris); }
   .hoja .nota { background: var(--oro-suave); border-left: 4px solid var(--oro); padding: 10px 12px; border-radius: 6px; color: var(--texto); }
   .hoja .fuentes-lista { font: 400 13px/1.5 Manrope, sans-serif; color: var(--gris); }
@@ -205,7 +215,19 @@ function pintarPista(animar) {
 }
 function el(tag, props = {}, ...hijos) { const e = document.createElement(tag); Object.assign(e, props); for (const h of hijos) e.append(h); return e; }
 let alCerrar = null;
-function abrirHoja(titulo, nodos, cerrar) { $("hojaT").textContent = titulo; $("hojaC").replaceChildren(...nodos); $("hoja").classList.add("visible"); alCerrar = cerrar || null; }
+function abrirHoja(titulo, nodos, cerrar, icono) {
+  const hoja = $("hoja");
+  hoja.querySelector(".icono-hoja")?.remove();
+  hoja.querySelector(".etiqueta")?.remove();
+  hoja.classList.toggle("con-icono", Boolean(icono));
+  if (icono) {
+    const caja = el("div", { className: "icono-hoja " + (icono.clase || "") });
+    caja.append(el("img", { src: `iconos/${icono.img}.webp`, alt: "", width: 86, height: 86 }));
+    hoja.insertBefore(caja, $("hojaT"));
+    if (icono.etiqueta) hoja.insertBefore(el("span", { className: "etiqueta " + (icono.etiquetaClase || ""), textContent: icono.etiqueta }), $("hojaT"));
+  }
+  $("hojaT").textContent = titulo; $("hojaC").replaceChildren(...nodos); hoja.scrollTop = 0; hoja.classList.add("visible"); alCerrar = cerrar || null;
+}
 function cerrarHoja() { if (!$("hoja").classList.contains("visible")) return; $("hoja").classList.remove("visible"); const f = alCerrar; alCerrar = null; if (f) f(); }
 const botonCerrar = (txt = "Seguir buscando") => el("button", { className: "btn sec", textContent: txt, onclick: cerrarHoja });
 
@@ -244,24 +266,25 @@ function formulario() {
       err.textContent = "No hay conexión. Vuelve a intentarlo, que el regalo sigue ahí."; enviar.disabled = false; enviar.textContent = "¡Es mío!";
     }
   };
-  abrirHoja("¡Un sobre dorado en el escalón!", [el("p", { textContent: "Alfredson y sus excéntricos en escalón: lo tenías. Dentro del sobre pone «Evidence Hub Pro». Corre, que hay más gente buscando." }), form], volverAlCentro);
+  abrirHoja("¡Un sobre dorado en el escalón!", [el("p", { textContent: "Alfredson y sus excéntricos en escalón: lo tenías. Dentro del sobre pone «Evidence Hub Pro». Corre, que hay más gente buscando." }), form], volverAlCentro, { img: "sobre", clase: "oro", etiqueta: "¡Lo has encontrado!" });
 }
 function mostrarResultado(r) {
   const meses = r.meses === 1 ? "1 mes" : `${r.meses} meses`;
   const pos = ["", "el primero", "el segundo", "el tercero"][r.puesto] || "";
+  if (!r.repetido) confeti(220);
   abrirHoja(r.repetido ? "Ya lo tenías apuntado" : `¡${meses} de Evidence Hub Pro!`, [
     el("p", { textContent: r.repetido ? `Tu premio sigue siendo tuyo: ${meses} de Evidence Hub Pro.` : `Has sido ${pos} en encontrarlo. Te activamos el Pro en la cuenta de Evidence Hub con el email que nos has dado (si aún no la tienes, créala con ese mismo email).` }),
     el("a", { className: "btn", href: "https://evidencehub.fisioia.app", target: "_blank", rel: "noopener", textContent: "Ir a Evidence Hub" }),
     el("p", { className: "legal", textContent: "Y no digas en el grupo dónde estaba, que aún quedan valientes buscando." }),
     botonCerrar("Cerrar"),
-  ], volverAlCentro);
+  ], volverAlCentro, { img: "check", clase: "ganador", etiqueta: r.repetido ? "Premio guardado" : `Puesto ${r.puesto} de 3`, etiquetaClase: "verde" });
 }
 function mostrarAgotado() {
   abrirHoja("Por los pelos…", [
     el("p", { textContent: "Lo has encontrado, pero los tres regalos ya tienen dueño. Lo que sí tienes gratis es Evidence Hub: pregúntale lo que quieras como lo harías en consulta." }),
     el("a", { className: "btn", href: "https://evidencehub.fisioia.app", target: "_blank", rel: "noopener", textContent: "Probar Evidence Hub" }),
     botonCerrar("Cerrar"),
-  ], volverAlCentro);
+  ], volverAlCentro, { img: "arena", etiqueta: "Se han agotado" });
 }
 function fuentes() {
   const d = el("div", { className: "fuentes-lista" });
@@ -269,16 +292,16 @@ function fuentes() {
   abrirHoja("Fuentes y bases", [d, botonCerrar("Cerrar")]);
 }
 
-function confeti() {
+function confeti(cuantos = 150) {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const cv = $("confeti"), cx = cv.getContext("2d");
   cv.width = innerWidth; cv.height = innerHeight;
-  const ps = Array.from({ length: 150 }, () => ({ x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * .5, v: 2 + Math.random() * 4, r: Math.random() * 6.28, s: 5 + Math.random() * 6, c: ["#d4af37", "#fbf3dc", "#004aad", "#fff"][Math.floor(Math.random() * 4)] }));
+  const ps = Array.from({ length: cuantos }, () => ({ x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * .5, v: 2 + Math.random() * 4, r: Math.random() * 6.28, s: 5 + Math.random() * 6, c: ["#d4af37", "#fbf3dc", "#004aad", "#fff"][Math.floor(Math.random() * 4)] }));
   let t = 0;
   (function f() {
     cx.clearRect(0, 0, cv.width, cv.height);
     for (const p of ps) { p.y += p.v; p.x += Math.sin(p.y / 30); p.r += .1; cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r); cx.fillStyle = p.c; cx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); cx.restore(); }
-    if (++t < 230) requestAnimationFrame(f); else cx.clearRect(0, 0, cv.width, cv.height);
+    if (++t < (cuantos > 100 ? 230 : 140)) requestAnimationFrame(f); else cx.clearRect(0, 0, cv.width, cv.height);
   })();
 }
 
@@ -698,8 +721,11 @@ let sobre;
   const g = new THREE.Group();
   const lam = textura(512, 360, (c, w, h) => {
     const gr = c.createLinearGradient(0, 0, w, h); gr.addColorStop(0, "#0a1f4d"); gr.addColorStop(1, "#004aad"); c.fillStyle = gr; c.fillRect(0, 0, w, h);
-    c.fillStyle = "#ffffff"; c.font = "italic 52px Georgia"; c.textAlign = "center"; c.fillText("Pregunta como en consulta.", w / 2, 160);
-    c.fillStyle = "#d4af37"; c.fillText("Responde con ciencia.", w / 2, 230);
+    // el tamaño se ajusta para que las dos frases quepan con margen
+    let t = 52; c.textAlign = "center";
+    do { c.font = `italic ${t}px Georgia`; t -= 2; } while (c.measureText("Pregunta como en consulta.").width > w * 0.84 && t > 20);
+    c.fillStyle = "#ffffff"; c.fillText("Pregunta como en consulta.", w / 2, 162);
+    c.fillStyle = "#d4af37"; c.fillText("Responde con ciencia.", w / 2, 162 + t * 1.45);
   });
   g.add(caja(0.9, 0.64, 0.035, mat("#ffffff", { roughness: 0.5 }), 0.006));
   const l = plano(0.82, 0.56, mat("#ffffff", { map: lam, roughness: 0.6 })); l.position.z = 0.019; g.add(l);
@@ -769,14 +795,19 @@ function volar(destino, mirarA, ms = 750) {
   foco = { p0: camera.position.clone(), p1: destino, y0: yaw, y1: yaw + dy, q0: pitch, q1: THREE.MathUtils.clamp(a.pitch, -1.05, 0.7), t0: performance.now(), ms };
 }
 function acercarse(id) {
-  const c = centroDe(id);
+  const caja3 = new THREE.Box3().setFromObject(objetos[id].grupo);
+  const c = caja3.getCenter(new THREE.Vector3());
+  const alto = caja3.max.y - caja3.min.y;
   const desde = new THREE.Vector3(CENTRO.x - c.x, 0, CENTRO.z - c.z);
-  const dist = Math.min(desde.length(), id.startsWith("cajon") ? 1.15 : c.y < 0.5 ? 1.3 : 1.5);
+  const dist = Math.min(desde.length(), id.startsWith("cajon") ? 1.15 : alto > 1.2 ? 2.1 : c.y < 0.5 ? 1.3 : 1.5);
   desde.normalize();
   const destino = new THREE.Vector3(c.x + desde.x * dist, THREE.MathUtils.clamp(c.y + 0.55, 1.05, 1.62), c.z + desde.z * dist);
   ultimoCentro = c;
   // se mira un poco por debajo para que el objeto quede en la mitad de arriba, por encima de la hoja
-  volar(destino, new THREE.Vector3(c.x, c.y - 0.42, c.z));
+  // los objetos altos (esqueleto, bata, puerta) se miran por la parte de arriba
+  const mirar = alto > 1.2 ? new THREE.Vector3(c.x, caja3.max.y - 0.75, c.z) : new THREE.Vector3(c.x, c.y - 0.42, c.z);
+  if (alto > 1.2) destino.y = 1.6;
+  volar(destino, mirar);
   $("volver").hidden = false;
 }
 function volverAlCentro() {
@@ -802,7 +833,7 @@ function tocar(id) {
       const a = ACIERTOS[paso];
       paso++; localStorage.setItem("ehRegalosPaso", paso);
       if (o.anim) o.anim(o, o.t);
-      espera(() => { pintarPista(true); abrirHoja(a.t, [el("p", { textContent: a.c }), el("p", { className: "nota", textContent: a.nota }), el("button", { className: "btn", textContent: "Ver la siguiente pista", onclick: cerrarHoja })], volverAlCentro); });
+      espera(() => { pintarPista(true); confeti(60); abrirHoja(a.t, [el("p", { textContent: a.c }), el("p", { className: "nota", textContent: a.nota }), el("button", { className: "btn", textContent: "Ver la siguiente pista", onclick: cerrarHoja })], volverAlCentro, { img: id, clase: "oro", etiqueta: `Pista ${paso - 1 + 1} de 3 resuelta`, etiquetaClase: "verde" }); });
     } else {
       paso = 3; localStorage.setItem("ehRegalosPaso", paso);
       sobre.visible = true; sobreT = 0;
@@ -811,7 +842,7 @@ function tocar(id) {
     return;
   }
   if (paso >= 3 && id === "escalon") { espera(() => (reclamado ? mostrarResultado(reclamado) : formulario())); return; }
-  espera(() => abrirHoja(NOMBRES[id] || "Nada por aquí", [el("p", { textContent: TEXTOS[id] || "Nada." }), botonCerrar()], volverAlCentro));
+  espera(() => abrirHoja(NOMBRES[id] || "Nada por aquí", [el("p", { textContent: TEXTOS[id] || "Nada." }), botonCerrar()], volverAlCentro, { img: id, etiqueta: "Aquí no está" }));
 }
 let sobreT = -1;
 
@@ -858,6 +889,7 @@ if (paso >= 3) { sobre.visible = true; sobreT = -1; }
 const entrar = $("entrar");
 entrar.disabled = false; entrar.textContent = "Entrar en la consulta";
 window.__consultaLista = true;
+for (const n of [...Object.keys(objetos), "sobre", "check", "arena"]) { const i = new Image(); i.src = `iconos/${n}.webp`; }
 entrar.onclick = () => { $("portada").classList.add("oculta"); sessionStorage.setItem("ehRegalosDentro", "1"); setTimeout(quitarAyuda, 9000); };
 if (sessionStorage.getItem("ehRegalosDentro")) $("portada").classList.add("oculta");
 estado();
