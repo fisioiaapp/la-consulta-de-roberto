@@ -33,7 +33,7 @@
   #lienzo.arrastrando { cursor: grabbing; }
   #lienzo.sobre-objeto { cursor: pointer; }
 
-  .arriba { position: fixed; top: 0; left: 0; right: 0; z-index: 5; padding: calc(10px + env(safe-area-inset-top)) 12px 0; pointer-events: none; }
+  .arriba { position: fixed; top: 0; left: 0; right: 0; z-index: 5; padding: calc(10px + env(safe-area-inset-top)) 12px 14px; pointer-events: none; background: linear-gradient(180deg, rgba(10,31,77,.78) 0%, rgba(10,31,77,.45) 55%, rgba(10,31,77,0) 100%); }
   .barra { display: flex; align-items: center; gap: 8px; color: #fff; text-shadow: 0 1px 8px rgba(0,0,0,.35); }
   .logo { font-weight: 800; font-size: 17px; letter-spacing: -0.03em; }
   .logo span { color: var(--oro); }
@@ -177,12 +177,15 @@ const TEXTOS = {
   escalon: "Un escalón de madera. Ahora mismo no te dice nada.",
   puerta: "Ni se te ocurra salir sin el regalo.",
   pesas: "Mancuernas de colores. La roja pesa un kilo; la de Roberto, también.",
+  reloj: "Las nueve menos cuarto. El reloj lleva parado desde el cambio de hora.",
+  banco: "Toallas limpias y una caja de guantes. Si buscas regalos, aquí no hay.",
+  lamina: "«Pregunta como en consulta. Responde con ciencia.» Alguien ha colgado esto con mucha ilusión.",
 };
 const NOMBRES = {
   ventana: "La ventana", cuadro: "El título", poster: "El póster", bata: "La bata", esqueleto: "El esqueleto", maceta: "El poto",
   camilla: "La camilla", taburete: "El taburete", fitball: "El fitball", rodillo: "El rodillo", ultrasonidos: "El ultrasonidos",
   ordenador: "El ordenador", cajon1: "Cajón de arriba", cajon2: "Cajón del medio", cajon3: "Cajón de abajo", nevera: "La nevera",
-  papelera: "La papelera", silla: "La silla", escalon: "El escalón", puerta: "La puerta", pesas: "Las pesas",
+  papelera: "La papelera", silla: "La silla", escalon: "El escalón", puerta: "La puerta", pesas: "Las pesas", reloj: "El reloj", banco: "El banco", lamina: "La lámina",
 };
 
 if (location.hash === "#reiniciar") { localStorage.removeItem("ehRegalosPaso"); localStorage.removeItem("ehRegalosReclamado"); sessionStorage.clear(); history.replaceState(null, "", location.pathname); }
@@ -286,7 +289,7 @@ const renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true, powe
 renderer.setPixelRatio(Math.min(devicePixelRatio, movil ? 1.75 : 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMappingExposure = 0.88;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -294,7 +297,7 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color("#e9e2d4");
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-scene.environmentIntensity = 0.55;
+scene.environmentIntensity = 0.4;
 
 const camera = new THREE.PerspectiveCamera(70, 1, 0.05, 30);
 camera.rotation.order = "YXZ";
@@ -330,8 +333,8 @@ function textura(w, h, pintar, repetir) {
 const plano = (w, h, material) => sombra(new THREE.Mesh(new THREE.PlaneGeometry(w, h), material), false);
 
 const M = {
-  pared: mat("#efe8da", { roughness: 0.95 }),
-  paredAcento: mat("#dfe7f3", { roughness: 0.95 }),
+  pared: mat("#ebe1cf", { roughness: 0.95 }),
+  paredAcento: mat("#d3deee", { roughness: 0.95 }),
   zocalo: mat("#d9cdb6"),
   techo: mat("#f7f4ee", { roughness: 1 }),
   metal: mat("#aab2c0", { roughness: 0.35, metalness: 0.7 }),
@@ -388,9 +391,9 @@ for (const [w, x, z, ry] of [[AN, 0, -FO / 2 + 0.01, 0], [AN, 0, FO / 2 - 0.01, 
 const plafon = caja(1.1, 0.04, 0.6, mat("#ffffff", { emissive: "#fff4e0", emissiveIntensity: 1.4 }), 0.01);
 plafon.position.set(0, AL - 0.02, 0); plafon.castShadow = false; scene.add(plafon);
 
-scene.add(new THREE.HemisphereLight("#fff8ee", "#b89c7a", 0.9));
+scene.add(new THREE.HemisphereLight("#fff4e4", "#9c7f5e", 0.62));
 const luzTecho = new THREE.PointLight("#ffe9c8", 9, 9, 1.6); luzTecho.position.set(0, AL - 0.25, 0); scene.add(luzTecho);
-const sol = new THREE.DirectionalLight("#fff1dd", 2.2);
+const sol = new THREE.DirectionalLight("#ffe9cc", 2.9);
 sol.position.set(-3.6, 4.2, -5.5); sol.target.position.set(0.4, 0, 0.6);
 sol.castShadow = true; sol.shadow.mapSize.set(movil ? 1024 : 2048, movil ? 1024 : 2048);
 Object.assign(sol.shadow.camera, { left: -4.5, right: 4.5, top: 4.5, bottom: -4.5, near: 1, far: 16 });
@@ -664,6 +667,44 @@ let sobre;
   for (let i = 0; i < 4; i++) g.add(sombra(en(new THREE.Mesh(new THREE.IcosahedronGeometry(0.055, 0), mat("#ffffff", { roughness: 1, flatShading: true })), (Math.random() - 0.5) * 0.12, 0.33 + Math.random() * 0.04, (Math.random() - 0.5) * 0.12)));
   g.position.set(2.2, 0, FO / 2 - 0.35);
   objeto("papelera", g);
+}
+
+
+{ // Reloj de pared
+  const g = new THREE.Group();
+  const esfera = textura(256, 256, (c, w, h) => {
+    c.fillStyle = "#fffdf7"; c.beginPath(); c.arc(w / 2, h / 2, 120, 0, 7); c.fill();
+    c.fillStyle = "#11265a"; for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; c.save(); c.translate(w / 2, h / 2); c.rotate(a); c.fillRect(-3, -112, 6, i % 3 ? 14 : 24); c.restore(); }
+    c.strokeStyle = "#11265a"; c.lineCap = "round"; c.lineWidth = 8; c.beginPath(); c.moveTo(w / 2, h / 2); c.lineTo(w / 2 + 50 * Math.cos(-2.9), h / 2 + 50 * Math.sin(-2.9)); c.stroke();
+    c.lineWidth = 5; c.beginPath(); c.moveTo(w / 2, h / 2); c.lineTo(w / 2 + 85 * Math.cos(1.55), h / 2 + 85 * Math.sin(1.55)); c.stroke();
+    c.fillStyle = "#d4af37"; c.beginPath(); c.arc(w / 2, h / 2, 9, 0, 7); c.fill();
+  });
+  const aro = cil(0.2, 0.2, 0.05, M.metalOscuro, 40); aro.rotation.x = Math.PI / 2; g.add(aro);
+  const cara = new THREE.Mesh(new THREE.CircleGeometry(0.185, 40), mat("#ffffff", { map: esfera, roughness: 0.4 })); cara.position.z = 0.026; g.add(cara);
+  g.position.set(-1.0, 2.05, FO / 2 - 0.03); g.rotation.y = Math.PI;
+  objeto("reloj", g);
+}
+{ // Banco con toallas
+  const g = new THREE.Group();
+  g.add(en(caja(1.1, 0.06, 0.38, M.maderaClara, 0.015), 0, 0.45, 0));
+  for (const x of [-0.48, 0.48]) g.add(en(caja(0.05, 0.42, 0.34, M.maderaOscura, 0.01), x, 0.21, 0));
+  ["#ffffff", "#cfe0f6", "#ffffff", "#f6d9b8"].forEach((c, i) => g.add(en(caja(0.4, 0.06, 0.3, mat(c, { roughness: 1 }), 0.025), -0.18, 0.51 + i * 0.06, 0)));
+  const caja2 = caja(0.28, 0.16, 0.2, mat("#ffffff", { roughness: 0.6 }), 0.02); g.add(en(caja2, 0.3, 0.56, 0));
+  g.add(en(caja(0.12, 0.05, 0.005, mat("#d64545")), 0.3, 0.6, 0.101));
+  g.position.set(-2.2, 0, FO / 2 - 0.25); g.rotation.y = Math.PI;
+  objeto("banco", g);
+}
+{ // Cuadro de FisioIA en la pared derecha
+  const g = new THREE.Group();
+  const lam = textura(512, 360, (c, w, h) => {
+    const gr = c.createLinearGradient(0, 0, w, h); gr.addColorStop(0, "#0a1f4d"); gr.addColorStop(1, "#004aad"); c.fillStyle = gr; c.fillRect(0, 0, w, h);
+    c.fillStyle = "#ffffff"; c.font = "italic 52px Georgia"; c.textAlign = "center"; c.fillText("Pregunta como en consulta.", w / 2, 160);
+    c.fillStyle = "#d4af37"; c.fillText("Responde con ciencia.", w / 2, 230);
+  });
+  g.add(caja(0.9, 0.64, 0.035, mat("#ffffff", { roughness: 0.5 }), 0.006));
+  const l = plano(0.82, 0.56, mat("#ffffff", { map: lam, roughness: 0.6 })); l.position.z = 0.019; g.add(l);
+  g.position.set(AN / 2 - 0.02, 1.75, 1.2); g.rotation.y = -Math.PI / 2;
+  objeto("lamina", g);
 }
 
 /* ================= Controles ================= */
