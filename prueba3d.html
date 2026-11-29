@@ -540,7 +540,7 @@ function objeto(id, grupo, opciones = {}) { scene.add(grupo); return registrar(i
   g.add(en(caja(0.3, 0.008, 0.112, azul, 0.004), 0, 0.032, 0));
   for (let i = 0; i < 3; i++) g.add(en(caja(0.012, 0.006, 0.07, cordon), 0.0 + i * 0.03, 0.098 - i * 0.008, 0));
   const suelto = caja(0.16, 0.006, 0.012, cordon); suelto.rotation.y = 0.5; g.add(en(suelto, 0.09, 0.006, 0.09));
-  g.position.set(0.95, 0, -FO / 2 + 0.88); g.rotation.y = -0.55;
+  g.position.set(0.0, 0, -FO / 2 + 0.93); g.rotation.y = 0.45; g.scale.setScalar(1.4);
   objeto("zapatilla", g);
 }
 { // Taburete
