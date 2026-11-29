@@ -221,7 +221,7 @@ const $ = (id) => document.getElementById(id);
 function pintarPista(animar) {
   if (paso >= 3) {
     $("pistaN").textContent = "Regalo encontrado";
-    $("pistaTxt").textContent = reclamado ? "Ya tienes tu premio apuntado." : agotado ? "Pistas resueltas. El sobre ya estaba vacío, pero la gloria es tuya." : "Deja tu nombre y tu email antes de que vuele.";
+    $("pistaTxt").textContent = reclamado ? "Ya tienes tu premio apuntado." : agotado ? "Pistas resueltas. El sobre ya estaba vacío, pero lo has encontrado." : "Deja tu nombre y tu email antes de que vuele.";
   } else {
     $("pistaN").textContent = `Pista ${paso + 1} de 3`;
     $("pistaTxt").textContent = PISTAS[paso];
@@ -278,7 +278,7 @@ function avisoAgotado() {
   avisado = true;
   abrirHoja("Los tres regalos ya tienen dueño", [
     el("p", { textContent: `Se los han llevado ${listaNombres(ganadores)}. Ya no queda ninguno, lo sentimos.` }),
-    el("p", { textContent: "Pero la consulta sigue abierta: date un paseo, abre cajones, molesta al esqueleto… y resuelve las pistas por la gloria, si te apetece." }),
+    el("p", { textContent: "Pero la consulta sigue abierta: date un paseo, abre cajones, molesta al esqueleto… y, si te pica la curiosidad, resuelve las pistas igualmente: el sobre estará vacío, pero el gustazo de encontrarlo no te lo quita nadie." }),
     el("p", { className: "nota", textContent: "Y estate atento al grupo, que Juanmi ya anda pensando dónde esconder los próximos." }),
     botonCerrar("Darme un paseo"),
   ], null, { img: "regalo-abierto", etiqueta: "Regalos agotados" });
@@ -322,8 +322,8 @@ function mostrarResultado(r) {
 }
 function sobreVacio() {
   abrirHoja("¡Lo has encontrado!", [
-    el("p", { textContent: `Las tres pistas, bien resueltas. Lo malo: el sobre está vacío${ganadores.length ? ", porque los regalos se los llevaron " + listaNombres(ganadores) : ""}. Lo bueno: la gloria es tuya.` }),
-    el("p", { textContent: "Y lo que sí tienes gratis es Evidence Hub: pregúntale lo que quieras como lo harías en consulta." }),
+    el("p", { textContent: `Las tres pistas, bien resueltas. Lo malo: el sobre está vacío${ganadores.length ? ", porque los regalos se los llevaron " + listaNombres(ganadores) : ""}. Lo bueno: ya sabes más de PEACE & LOVE, de la NICE y de Alfredson que esta mañana.` }),
+    el("p", { textContent: "Y lo que sí puedes usar ya es la versión gratuita de Evidence Hub: pregúntale lo que quieras como lo harías en consulta." }),
     el("p", { className: "nota", textContent: "Estate atento al grupo para la próxima, que Juanmi no se cansa de esconder cosas." }),
     el("a", { className: "btn", href: "https://evidencehub.fisioia.app", target: "_blank", rel: "noopener", textContent: "Probar Evidence Hub" }),
     botonCerrar("Cerrar"),
@@ -331,7 +331,7 @@ function sobreVacio() {
 }
 function mostrarAgotado() {
   abrirHoja("Por los pelos…", [
-    el("p", { textContent: `Lo has encontrado, pero los tres regalos ya tienen dueño${ganadores.length ? ": se los han llevado " + listaNombres(ganadores) : ""}. Lo que sí tienes gratis es Evidence Hub: pregúntale lo que quieras como lo harías en consulta.` }),
+    el("p", { textContent: `Lo has encontrado, pero los tres regalos ya tienen dueño${ganadores.length ? ": se los han llevado " + listaNombres(ganadores) : ""}. Lo que sí puedes usar ya es la versión gratuita de Evidence Hub: pregúntale lo que quieras como lo harías en consulta.` }),
     el("p", { className: "nota", textContent: "Estate atento al grupo para la próxima, que Juanmi no se cansa de esconder cosas." }),
     el("a", { className: "btn", href: "https://evidencehub.fisioia.app", target: "_blank", rel: "noopener", textContent: "Probar Evidence Hub" }),
     botonCerrar("Cerrar"),
