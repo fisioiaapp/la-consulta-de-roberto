@@ -532,12 +532,12 @@ function objeto(id, grupo, opciones = {}) { scene.add(grupo); return registrar(i
 { // Zapatilla abandonada, asomando por debajo de la camilla
   const g = new THREE.Group();
   const blanco = mat("#ece6d8", { roughness: 0.9 }), suela = mat("#f7f5f0", { roughness: 0.8 }), azul = mat("#1d3f8f"), cordon = mat("#faf8f2");
-  g.add(en(caja(0.3, 0.03, 0.11, suela, 0.012), 0, 0.015, 0));
+  g.add(en(caja(0.3, 0.03, 0.11, suela, 0.012), 0, 0.027, 0));
   g.add(en(caja(0.2, 0.07, 0.1, blanco, 0.03), -0.04, 0.06, 0));
   const punta = esf(0.055, blanco, 18); punta.scale.set(1.25, 0.75, 0.95); g.add(en(punta, 0.085, 0.045, 0));
   g.add(en(caja(0.07, 0.09, 0.1, blanco, 0.03), -0.11, 0.075, 0));
   for (const z of [-0.052, 0.052]) { const r = caja(0.16, 0.022, 0.004, azul, 0.002); r.rotation.z = -0.35; g.add(en(r, -0.02, 0.06, z)); }
-  g.add(en(caja(0.3, 0.008, 0.112, azul, 0.004), 0, 0.032, 0));
+  g.add(en(caja(0.31, 0.012, 0.114, azul, 0.005), 0, 0.006, 0));
   for (let i = 0; i < 3; i++) g.add(en(caja(0.012, 0.006, 0.07, cordon), 0.0 + i * 0.03, 0.098 - i * 0.008, 0));
   const suelto = caja(0.16, 0.006, 0.012, cordon); suelto.rotation.y = 0.5; g.add(en(suelto, 0.09, 0.006, 0.09));
   g.position.set(0.0, 0, -FO / 2 + 0.93); g.rotation.y = 0.45; g.scale.setScalar(1.4);
