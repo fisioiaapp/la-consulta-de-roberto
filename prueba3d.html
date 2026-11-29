@@ -1,0 +1,1002 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>La consulta de Juanmi · Evidence Hub</title>
+<meta name="description" content="Juanmi ha escondido tres regalos de Evidence Hub Pro en la consulta. Solo hay tres.">
+<meta property="og:title" content="Juanmi ha escondido tres regalos en la consulta">
+<meta property="og:description" content="3, 2 y 1 meses de Evidence Hub Pro. Solo hay tres. El que llega primero, elige.">
+<meta name="theme-color" content="#0a1f4d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'%3E%3Crect width='240' height='240' rx='44' fill='%230a1f4d'/%3E%3Ccircle cx='98' cy='108' r='49' fill='none' stroke='%23d4af37' stroke-width='15'/%3E%3Cline x1='134' y1='144' x2='182' y2='192' stroke='%23d4af37' stroke-width='21'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;600;700;800&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<style>
+  :root {
+    --azul: #004aad; --noche: #0a1f4d; --tinta: #11265a; --azul-claro: #e8f0fc;
+    --oro: #d4af37; --oro-suave: #fbf3dc; --oro-oscuro: #9c7a12; --papel: #faf8f3;
+    --texto: #0b1730; --gris: #3d4555; --linea: #e3e6ee; --mal: #d64545;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body { background: var(--noche); color: var(--texto); font-family: Manrope, system-ui, sans-serif; -webkit-font-smoothing: antialiased; overscroll-behavior: none; touch-action: none; -webkit-user-select: none; user-select: none; }
+  button { font: inherit; }
+  #lienzo { position: fixed; inset: 0; width: 100vw; height: 100dvh; display: block; touch-action: none; cursor: grab; }
+  #lienzo.arrastrando { cursor: grabbing; }
+  #lienzo.sobre-objeto { cursor: pointer; }
+
+  .arriba { position: fixed; top: 0; left: 0; right: 0; z-index: 5; padding: calc(10px + env(safe-area-inset-top)) 12px 14px; pointer-events: none; background: linear-gradient(180deg, rgba(10,31,77,.78) 0%, rgba(10,31,77,.45) 55%, rgba(10,31,77,0) 100%); }
+  .barra { display: flex; align-items: center; gap: 8px; color: #fff; text-shadow: 0 1px 8px rgba(0,0,0,.35); }
+  .logo { font-weight: 800; font-size: 17px; letter-spacing: -0.03em; }
+  .logo span { color: var(--oro); }
+  .marcador { margin-left: auto; display: flex; gap: 5px; }
+  .premio { font: 700 11.5px/1 Manrope, sans-serif; padding: 6px 8px; border-radius: 999px; background: var(--oro); color: var(--noche); white-space: nowrap; transition: all .4s; text-shadow: none; box-shadow: 0 2px 10px rgba(0,0,0,.25); }
+  .premio { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px 3px 3px; }
+  .premio img { width: 22px; height: 22px; border-radius: 50%; background: #fff; display: block; }
+  .premio small { display: none; font: 700 11px/1 Manrope, sans-serif; color: #fff; }
+  .premio.cogido { background: rgba(10,31,77,.82); color: #8fa0c8; box-shadow: inset 0 0 0 1px #33457a; }
+  .premio.cogido b { text-decoration: line-through; font-weight: 600; }
+  .premio.cogido .ok { display: grid; }
+  .premio.cogido small { display: inline; }
+  .premio .ok { display: none; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #1f9d55; color: #fff; font: 800 13px/1 Manrope, sans-serif; }
+  .premio.cogido img { display: none; }
+  .premio.recien { animation: latido .9s; }
+  @media (max-width: 560px) { .barra { flex-wrap: wrap; row-gap: 8px; } .marcador { margin-left: 0; width: 100%; } .premio { padding-right: 8px; } }
+  .hoja ul.como { margin: 0 0 14px; padding: 0; list-style: none; }
+  .hoja ul.como li { position: relative; padding: 0 0 10px 30px; font: 400 15.5px/1.45 'Source Serif 4', Georgia, serif; color: var(--gris); }
+  .hoja ul.como li::before { content: attr(data-n); position: absolute; left: 0; top: 1px; width: 21px; height: 21px; border-radius: 50%; background: var(--oro); color: var(--noche); font: 800 12px/21px Manrope, sans-serif; text-align: center; }
+  .hoja ul.como b { color: var(--texto); }
+  .pista { pointer-events: auto; margin-top: 10px; padding: 11px 14px 12px; border-radius: 14px; background: rgba(250,248,243,.94); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 2px 0 var(--oro) inset, 0 10px 30px rgba(0,0,0,.25); max-width: 560px; }
+  .pista .n { font: 700 10.5px/1 Manrope, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--oro-oscuro); }
+  .pista p { margin: 6px 0 0; font: 400 16px/1.38 'Source Serif 4', Georgia, serif; }
+  .pista.nueva { animation: latido .9s; }
+  @keyframes latido { 30% { transform: scale(1.03); box-shadow: 0 2px 0 var(--oro) inset, 0 0 0 4px rgba(212,175,55,.6); } }
+
+  .ayuda { position: fixed; left: 50%; bottom: calc(60px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 4; background: rgba(10,31,77,.82); color: #fff; font-size: 13px; font-weight: 700; padding: 9px 14px; border-radius: 999px; pointer-events: none; transition: opacity .6s; white-space: nowrap; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  .ayuda.fuera { opacity: 0; }
+  .info, .volver { position: fixed; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 4; border: 0; background: rgba(10,31,77,.72); color: #dfe7f7; font-size: 12.5px; font-weight: 700; padding: 8px 12px; border-radius: 999px; cursor: pointer; }
+  .info { left: 12px; }
+  .volver { right: 12px; color: #fff; }
+
+  .hoja { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; padding: 20px 18px calc(18px + env(safe-area-inset-bottom)); background: var(--papel); border-radius: 20px 20px 0 0; box-shadow: 0 -8px 30px rgba(0,0,0,.35); transform: translateY(110%); transition: transform .38s cubic-bezier(.2,.9,.3,1); max-width: 620px; margin: 0 auto; max-height: 82dvh; overflow-y: auto; touch-action: pan-y; -webkit-user-select: text; user-select: text; }
+  .hoja.visible { transform: none; }
+  .hoja::before { content: ""; display: block; width: 40px; height: 4px; border-radius: 2px; background: var(--linea); margin: -8px auto 12px; }
+  .hoja h2 { margin: 0 0 8px; font: 400 27px/1.12 'Instrument Serif', Georgia, serif; }
+  .hoja.con-icono h2 { text-align: center; }
+  .icono-hoja { width: 96px; height: 96px; margin: -2px auto 12px; border-radius: 26px; background: #fff; box-shadow: 0 10px 26px rgba(10,31,77,.16), 0 0 0 1px var(--linea); display: grid; place-items: center; animation: aparece .55s cubic-bezier(.2,1.5,.4,1) both; }
+  .icono-hoja img { width: 86px; height: 86px; border-radius: 22px; display: block; }
+  .icono-hoja.oro { box-shadow: 0 10px 26px rgba(156,122,18,.25), 0 0 0 3px var(--oro); }
+  .icono-hoja.ganador { width: 132px; height: 132px; border-radius: 50%; background: radial-gradient(circle, #ffffff 55%, #e3f4ea 100%); box-shadow: 0 0 0 10px rgba(31,157,85,.12), 0 0 0 22px rgba(31,157,85,.06), 0 14px 30px rgba(19,112,58,.25); animation: aparece .7s cubic-bezier(.2,1.6,.4,1) both, latidoVerde 2.2s .8s ease-in-out infinite; }
+  .icono-hoja.ganador img { width: 118px; height: 118px; border-radius: 50%; }
+  @keyframes aparece { 0% { transform: scale(.3) rotate(-12deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
+  @keyframes latidoVerde { 50% { box-shadow: 0 0 0 14px rgba(31,157,85,.16), 0 0 0 30px rgba(31,157,85,.05), 0 14px 30px rgba(19,112,58,.25); } }
+  .hoja .etiqueta { display: block; width: max-content; margin: -4px auto 10px; font: 800 11px/1 Manrope, sans-serif; letter-spacing: .12em; text-transform: uppercase; padding: 6px 10px; border-radius: 999px; background: var(--oro-suave); color: var(--oro-oscuro); }
+  .hoja .etiqueta.verde { background: #e3f4ea; color: #13703a; }
+  .hoja p { margin: 0 0 12px; font: 400 16px/1.5 'Source Serif 4', Georgia, serif; color: var(--gris); }
+  .hoja .nota { background: var(--oro-suave); border-left: 4px solid var(--oro); padding: 10px 12px; border-radius: 6px; color: var(--texto); }
+  .hoja .fuentes-lista { font: 400 13px/1.5 Manrope, sans-serif; color: var(--gris); }
+  .hoja .fuentes-lista a { color: var(--azul); }
+  .btn { display: block; width: 100%; border: 0; border-radius: 12px; padding: 14px; background: var(--azul); color: #fff; font-weight: 800; font-size: 16px; cursor: pointer; text-align: center; text-decoration: none; }
+  .btn.sec { background: transparent; color: var(--azul); box-shadow: inset 0 0 0 2px var(--azul-claro); margin-top: 8px; }
+  .btn:disabled { opacity: .6; }
+  label { display: block; font-size: 13px; font-weight: 700; margin: 10px 0 4px; }
+  input[type=text], input[type=email] { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--linea); font: 500 16px Manrope, sans-serif; background: #fff; }
+  input:focus { outline: 2px solid var(--azul); outline-offset: -1px; }
+  .hoja p.legal { font: 400 12px/1.4 Manrope, sans-serif; color: var(--gris); margin: 10px 0 14px; }
+  .hoja p.error { color: var(--mal); font: 700 14px Manrope, sans-serif; min-height: 1em; margin: 0 0 8px; }
+
+  .portada { position: fixed; inset: 0; z-index: 20; background: radial-gradient(ellipse at 50% 30%, #17306b 0%, var(--noche) 65%); color: #fff; display: flex; flex-direction: column; justify-content: center; padding: 28px 24px calc(28px + env(safe-area-inset-bottom)); text-align: center; overflow-y: auto; touch-action: pan-y; transition: opacity .6s; }
+  .portada.oculta { opacity: 0; pointer-events: none; }
+  .portada .kicker { color: var(--oro); font-size: 12px; letter-spacing: .12em; font-weight: 700; text-transform: uppercase; }
+  .portada h1 { font: 400 clamp(38px, 10.5vw, 66px)/1.02 'Instrument Serif', Georgia, serif; margin: 14px 0; }
+  .portada h1 em { color: var(--oro); }
+  .portada p { font: 400 17px/1.5 'Source Serif 4', Georgia, serif; color: #c9d6f0; max-width: 460px; margin: 0 auto 10px; }
+  .portada .reglas { text-align: left; max-width: 420px; margin: 10px auto 22px; padding: 0; list-style: none; font-size: 15px; color: #dfe7f7; }
+  .portada .reglas li { margin: 9px 0; padding-left: 28px; position: relative; line-height: 1.4; }
+  .portada .reglas b { color: var(--oro); position: absolute; left: 0; }
+  .portada .btn { max-width: 360px; margin: 0 auto; background: var(--oro); color: var(--noche); }
+  .portada .cargando { font-size: 13px; color: #8fa0c8; margin-top: 12px; min-height: 1.2em; }
+
+  .confeti { position: fixed; inset: 0; pointer-events: none; z-index: 30; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+
+<canvas id="lienzo" aria-label="La consulta de Juanmi en 3D. Arrastra para mirar y toca un objeto para examinarlo."></canvas>
+
+<section class="portada" id="portada">
+  <div class="kicker">Evidence Hub · Comunidad FisioIA</div>
+  <h1>Juanmi ha escondido <em>tres regalos</em> en la consulta.</h1>
+  <p>Y no hay para todos.</p>
+  <ul class="reglas">
+    <li><b>1.</b> Tres pistas, tres escondites. Cada pista te lleva a la siguiente.</li>
+    <li><b>2.</b> Las pistas se resuelven con evidencia. Busca donde quieras: PubMed, tus apuntes, el compañero de al lado…</li>
+    <li><b>3.</b> El primero que encuentre el regalo se lleva 3 meses de Evidence Hub Pro; el segundo, 2; el tercero, 1.</li>
+  </ul>
+  <button class="btn" id="entrar" disabled>Abriendo la consulta…</button>
+  <div class="cargando" id="cargando"></div>
+</section>
+
+<div class="arriba">
+  <div class="barra">
+    <div class="logo">Evidence<span>Hub</span></div>
+    <div class="marcador" id="marcador" aria-live="polite">
+      <span class="premio" data-p="1"><img src="iconos/regalo.webp" alt=""><span class="ok" aria-hidden="true">✓</span><b>3 meses</b><small></small></span><span class="premio" data-p="2"><img src="iconos/regalo.webp" alt=""><span class="ok" aria-hidden="true">✓</span><b>2 meses</b><small></small></span><span class="premio" data-p="3"><img src="iconos/regalo.webp" alt=""><span class="ok" aria-hidden="true">✓</span><b>1 mes</b><small></small></span>
+    </div>
+  </div>
+  <div class="pista" id="pista" aria-live="polite">
+    <div class="n" id="pistaN">Pista 1 de 3</div>
+    <p id="pistaTxt"></p>
+  </div>
+</div>
+
+<div class="ayuda" id="ayuda">👆 Arrastra para mirar · toca para examinar</div>
+<button class="info" id="info">¿Cómo funciona?</button>
+<button class="volver" id="volver" hidden>↺ Al centro</button>
+
+<div class="hoja" id="hoja" role="dialog" aria-modal="false" aria-labelledby="hojaT">
+  <h2 id="hojaT"></h2>
+  <div id="hojaC"></div>
+</div>
+
+<canvas class="confeti" id="confeti"></canvas>
+
+<script>
+/* Si el móvil no puede con 3D, a la versión plana. */
+(function () {
+  try {
+    const c = document.createElement("canvas");
+    if (!(c.getContext("webgl2") || c.getContext("webgl"))) location.replace("plano.html" + location.hash);
+  } catch (e) { location.replace("plano.html" + location.hash); }
+  setTimeout(function () { if (!window.__consultaLista) { var b = document.getElementById("cargando"); if (b) b.innerHTML = 'Tarda más de la cuenta… <a href="plano.html" style="color:#d4af37">abre la versión sencilla</a>'; } }, 12000);
+})();
+</script>
+
+<script type="module">
+import * as THREE from "three";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+/* ================= Juego ================= */
+const SUPABASE = "https://gsbnjszexdhypyrbewxu.supabase.co";
+const CLAVE = "sb_publishable_ZKYw3OaavUQ1b3ImVmgCeA_mU35ykRY";
+const LLAVE = ["nevera", "ultrasonidos", "escalon"];
+const PISTAS = [
+  "Lo primero lo escondí donde guardas lo que el PEACE & LOVE (2020) dejó fuera de la receta del esguince agudo.",
+  "La siguiente pista está dentro del aparato que la guía NICE de lumbalgia (NG59) dice que no ofrezcas.",
+  "Y el regalo está donde Alfredson (1998) ponía a sus pacientes a bajar el talón despacito.",
+];
+const ACIERTOS = [
+  { t: "¡Hielo! Bueno, la nevera.", c: "En una bolsa de frío hay una nota pegada con celo:", nota: "«Has visto que el hielo ya ni sale en el acrónimo. PEACE & LOVE: proteger, elevar, evitar antiinflamatorios, comprimir y educar; luego carga, optimismo, vascularización y ejercicio. Toma la siguiente pista». — Juanmi" },
+  { t: "Dentro del ultrasonidos…", c: "Levantas la tapa del gel y aparece otra nota:", nota: "«La NICE lo dice claro: para la lumbalgia, ni ultrasonidos, ni TENS, ni interferenciales. Para algo tenía que servir el aparato: es un escondite estupendo». — Juanmi" },
+];
+const TEXTOS = {
+  ventana: "Llueve tanto que hoy han anulado tres pacientes. Tiempo de sobra para buscar el regalo.",
+  cuadro: "El título de Juanmi. Está torcido desde el primer día.",
+  poster: "Un póster de la columna con un post-it en L5: «aquí duele todo». Firmado: Juanmi.",
+  bata: "En el bolsillo de la bata: tres bolígrafos sin tinta y un ticket del Mercadona. Juanmi, por favor.",
+  esqueleto: "El esqueleto te mira. Le falta un metacarpiano desde 2019 y nadie sabe dónde está.",
+  maceta: "Un poto. Sobrevive a todo, como los bonos de diez sesiones.",
+  zapatilla: "Una zapatilla del 43, con el cordón desatado y sin su pareja. Si es tuya, pasa a por ella en horario de consulta.",
+  camilla: "Debajo de la camilla, una zapatilla de un paciente de 2022. Nadie ha vuelto a por ella.",
+  taburete: "Un taburete con ruedas, para ir del ordenador a la camilla sin levantarse. Un clásico.",
+  fitball: "Lo tocas y rueda un poco. Muy bonito, pero aquí no hay nada.",
+  rodillo: "Un foam roller. Lleva la marca de los gemelos de medio barrio.",
+  ultrasonidos: "Un aparato de ultrasonidos con el gel reseco. Lleva aquí más años que la camilla.",
+  ordenador: "Treinta pestañas abiertas. Una es PubMed y lleva así desde el martes.",
+  cajon1: "Agujas de punción, contadas. Aquí no se esconde nada, que esto es serio.",
+  cajon2: "Hojas de ejercicios impresas. Las mismas desde 2014.",
+  cajon3: "Cables. Muchos cables. Ninguno sirve para nada que exista hoy.",
+  nevera: "Bolsas de frío y el tupper de Juanmi. Nada más.",
+  papelera: "Un borrador de guion de Juanmi hecho una bola. Mejor no leerlo.",
+  silla: "Debajo de la silla, un chicle. Ni lo toques.",
+  escalon: "Un escalón de madera. Ahora mismo no te dice nada.",
+  puerta: "Ni se te ocurra salir sin el regalo.",
+  pesas: "Mancuernas de colores. La de cinco kilos sigue sin estrenar.",
+  reloj: "Las nueve menos cuarto. El reloj lleva parado desde el cambio de hora.",
+  banco: "Toallas limpias y una caja de guantes. Si buscas regalos, aquí no hay.",
+  lamina: "«Pregunta como en consulta. Responde con ciencia.» Alguien ha colgado esto con mucha ilusión.",
+};
+const NOMBRES = {
+  ventana: "La ventana", cuadro: "El título", poster: "El póster", bata: "La bata", esqueleto: "El esqueleto", maceta: "El poto",
+  camilla: "La camilla", zapatilla: "La zapatilla", taburete: "El taburete", fitball: "El fitball", rodillo: "El rodillo", ultrasonidos: "El ultrasonidos",
+  ordenador: "El ordenador", cajon1: "Cajón de arriba", cajon2: "Cajón del medio", cajon3: "Cajón de abajo", nevera: "La nevera",
+  papelera: "La papelera", silla: "La silla", escalon: "El escalón", puerta: "La puerta", pesas: "Las pesas", reloj: "El reloj", banco: "El banco", lamina: "La lámina",
+};
+
+if (location.hash === "#reiniciar") { localStorage.removeItem("ehRegalosPaso"); localStorage.removeItem("ehRegalosReclamado"); sessionStorage.clear(); history.replaceState(null, "", location.pathname); }
+let paso = Number(localStorage.getItem("ehRegalosPaso") || 0);
+let reclamado = JSON.parse(localStorage.getItem("ehRegalosReclamado") || "null");
+const $ = (id) => document.getElementById(id);
+
+function pintarPista(animar) {
+  if (paso >= 3) {
+    $("pistaN").textContent = "Regalo encontrado";
+    $("pistaTxt").textContent = reclamado ? "Ya tienes tu premio apuntado." : agotado ? "Pistas resueltas. El sobre ya estaba vacío, pero la gloria es tuya." : "Deja tu nombre y tu email antes de que vuele.";
+  } else {
+    $("pistaN").textContent = `Pista ${paso + 1} de 3`;
+    $("pistaTxt").textContent = PISTAS[paso];
+  }
+  if (animar) { const p = $("pista"); p.classList.remove("nueva"); void p.offsetWidth; p.classList.add("nueva"); }
+}
+function el(tag, props = {}, ...hijos) { const e = document.createElement(tag); Object.assign(e, props); for (const h of hijos) e.append(h); return e; }
+let alCerrar = null;
+function abrirHoja(titulo, nodos, cerrar, icono) {
+  const hoja = $("hoja");
+  hoja.querySelector(".icono-hoja")?.remove();
+  hoja.querySelector(".etiqueta")?.remove();
+  hoja.classList.toggle("con-icono", Boolean(icono));
+  if (icono) {
+    const caja = el("div", { className: "icono-hoja " + (icono.clase || "") });
+    caja.append(el("img", { src: `iconos/${icono.img}.webp`, alt: "", width: 86, height: 86 }));
+    hoja.insertBefore(caja, $("hojaT"));
+    if (icono.etiqueta) hoja.insertBefore(el("span", { className: "etiqueta " + (icono.etiquetaClase || ""), textContent: icono.etiqueta }), $("hojaT"));
+  }
+  $("hojaT").textContent = titulo; $("hojaC").replaceChildren(...nodos); hoja.scrollTop = 0; hoja.classList.add("visible"); alCerrar = cerrar || null;
+}
+function cerrarHoja() { if (!$("hoja").classList.contains("visible")) return; $("hoja").classList.remove("visible"); const f = alCerrar; alCerrar = null; if (f) f(); }
+const botonCerrar = (txt = "Seguir buscando") => el("button", { className: "btn sec", textContent: txt, onclick: cerrarHoja });
+
+async function rpc(nombre, cuerpo) {
+  const res = await fetch(`${SUPABASE}/rest/v1/rpc/${nombre}`, { method: "POST", headers: { apikey: CLAVE, "Content-Type": "application/json" }, body: JSON.stringify(cuerpo) });
+  if (!res.ok) throw new Error(String(res.status));
+  return res.json();
+}
+let ganadores = [];          // nombres de pila, por puesto
+let agotado = false, avisado = false;
+async function estado() {
+  try {
+    const filas = await rpc("regalos_estado", {});
+    ganadores = [];
+    for (const f of filas) {
+      const p = document.querySelector(`.premio[data-p="${Number(f.puesto)}"]`);
+      if (!p) continue;
+      const cogido = Boolean(f.cogido), nombre = f.ganador ? String(f.ganador) : "";
+      if (cogido) ganadores.push(nombre || "alguien");
+      if (cogido && !p.classList.contains("cogido") && p.dataset.visto) { p.classList.remove("recien"); void p.offsetWidth; p.classList.add("recien"); }
+      p.dataset.visto = "1";
+      p.classList.toggle("cogido", cogido);
+      p.querySelector("small").textContent = cogido ? (nombre || "encontrado") : "";
+      p.title = cogido ? `Encontrado por ${nombre || "alguien"}` : "Aún sin encontrar";
+    }
+    agotado = filas.length > 0 && filas.every((f) => f.cogido);
+    if (agotado) { pintarPista(); avisoAgotado(); }
+  } catch {}
+}
+function listaNombres(ns) { return ns.length > 1 ? ns.slice(0, -1).join(", ") + " y " + ns[ns.length - 1] : ns[0] || ""; }
+function avisoAgotado() {
+  if (avisado || reclamado || !$("portada").classList.contains("oculta") || $("hoja").classList.contains("visible")) return;
+  avisado = true;
+  abrirHoja("Los tres regalos ya tienen dueño", [
+    el("p", { textContent: `Se los han llevado ${listaNombres(ganadores)}. Ya no queda ninguno, lo sentimos.` }),
+    el("p", { textContent: "Pero la consulta sigue abierta: date un paseo, abre cajones, molesta al esqueleto… y resuelve las pistas por la gloria, si te apetece." }),
+    el("p", { className: "nota", textContent: "Y estate atento al grupo, que Juanmi ya anda pensando dónde esconder los próximos." }),
+    botonCerrar("Darme un paseo"),
+  ], null, { img: "regalo-abierto", etiqueta: "Regalos agotados" });
+}
+
+function formulario() {
+  const nombre = el("input", { type: "text", id: "fNombre", autocomplete: "name", required: true, maxLength: 80 });
+  const email = el("input", { type: "email", id: "fEmail", autocomplete: "email", required: true, maxLength: 160 });
+  const err = el("p", { className: "error" });
+  const enviar = el("button", { className: "btn", type: "submit", textContent: "¡Es mío!" });
+  const form = el("form", {},
+    el("label", { htmlFor: "fNombre", textContent: "Tu nombre" }), nombre,
+    el("label", { htmlFor: "fEmail", textContent: "Tu email (con el que usarás Evidence Hub)" }), email,
+    el("p", { className: "legal", textContent: "Usamos tu email solo para activarte el premio en Evidence Hub. Nada de listas ni de spam. Si ganas, tu nombre de pila saldrá arriba como «encontrado por»." }),
+    err, enviar);
+  form.onsubmit = async (ev) => {
+    ev.preventDefault();
+    err.textContent = ""; enviar.disabled = true; enviar.textContent = "Comprobando quién ha llegado antes…";
+    try {
+      const r = await rpc("regalos_reclamar", { p_nombre: nombre.value, p_email: email.value, p_llave: LLAVE.join("-") });
+      if (r.ok) { reclamado = r; localStorage.setItem("ehRegalosReclamado", JSON.stringify(r)); pintarPista(); mostrarResultado(r); }
+      else if (r.motivo === "agotado") mostrarAgotado();
+      else { err.textContent = "Revisa el nombre y el email."; enviar.disabled = false; enviar.textContent = "¡Es mío!"; }
+      estado();
+    } catch {
+      err.textContent = "No hay conexión. Vuelve a intentarlo, que el regalo sigue ahí."; enviar.disabled = false; enviar.textContent = "¡Es mío!";
+    }
+  };
+  abrirHoja("¡Un sobre dorado en el escalón!", [el("p", { textContent: "Alfredson y sus excéntricos en escalón: lo tenías. Dentro del sobre pone «Evidence Hub Pro». Corre, que hay más gente buscando." }), form], volverAlCentro, { img: "sobre", clase: "oro", etiqueta: "¡Lo has encontrado!" });
+}
+function mostrarResultado(r) {
+  const meses = r.meses === 1 ? "1 mes" : `${r.meses} meses`;
+  const pos = ["", "el primero", "el segundo", "el tercero"][r.puesto] || "";
+  if (!r.repetido) confeti(220);
+  abrirHoja(r.repetido ? "Ya lo tenías apuntado" : `¡${meses} de Evidence Hub Pro!`, [
+    el("p", { textContent: r.repetido ? `Tu premio sigue siendo tuyo: ${meses} de Evidence Hub Pro.` : `Has sido ${pos} en encontrarlo. Te activamos el Pro en la cuenta de Evidence Hub con el email que nos has dado (si aún no la tienes, créala con ese mismo email).` }),
+    el("a", { className: "btn", href: "https://evidencehub.fisioia.app", target: "_blank", rel: "noopener", textContent: "Ir a Evidence Hub" }),
+    el("p", { className: "legal", textContent: "Y no digas en el grupo dónde estaba, que aún quedan valientes buscando." }),
+    botonCerrar("Cerrar"),
+  ], volverAlCentro, { img: "check", clase: "ganador", etiqueta: r.repetido ? "Premio guardado" : `Puesto ${r.puesto} de 3`, etiquetaClase: "verde" });
+}
+function sobreVacio() {
+  abrirHoja("¡Lo has encontrado!", [
+    el("p", { textContent: `Las tres pistas, bien resueltas. Lo malo: el sobre está vacío${ganadores.length ? ", porque los regalos se los llevaron " + listaNombres(ganadores) : ""}. Lo bueno: la gloria es tuya.` }),
+    el("p", { textContent: "Y lo que sí tienes gratis es Evidence Hub: pregúntale lo que quieras como lo harías en consulta." }),
+    el("p", { className: "nota", textContent: "Estate atento al grupo para la próxima, que Juanmi no se cansa de esconder cosas." }),
+    el("a", { className: "btn", href: "https://evidencehub.fisioia.app", target: "_blank", rel: "noopener", textContent: "Probar Evidence Hub" }),
+    botonCerrar("Cerrar"),
+  ], volverAlCentro, { img: "regalo-abierto", etiqueta: "Pistas resueltas", etiquetaClase: "verde" });
+}
+function mostrarAgotado() {
+  abrirHoja("Por los pelos…", [
+    el("p", { textContent: `Lo has encontrado, pero los tres regalos ya tienen dueño${ganadores.length ? ": se los han llevado " + listaNombres(ganadores) : ""}. Lo que sí tienes gratis es Evidence Hub: pregúntale lo que quieras como lo harías en consulta.` }),
+    el("p", { className: "nota", textContent: "Estate atento al grupo para la próxima, que Juanmi no se cansa de esconder cosas." }),
+    el("a", { className: "btn", href: "https://evidencehub.fisioia.app", target: "_blank", rel: "noopener", textContent: "Probar Evidence Hub" }),
+    botonCerrar("Cerrar"),
+  ], volverAlCentro, { img: "arena", etiqueta: "Se han agotado" });
+}
+function comoFunciona() {
+  const pasos = [
+    ["Hay <b>tres regalos</b> de Evidence Hub Pro: 3 meses para el primero que encuentre el sobre dorado, 2 para el segundo y 1 para el tercero."],
+    ["Para llegar al sobre resuelves <b>tres pistas</b>, una detrás de otra. Cada una te lleva a la siguiente. Puedes buscar las respuestas donde quieras."],
+    ["Cuando encuentres el sobre, dejas tu <b>nombre y tu email</b>. El que llega antes se queda el mejor regalo que quede."],
+    ["<b>Un regalo por persona</b>: con el mismo email no se puede ganar dos veces."],
+    ["Te activamos el Pro en tu cuenta de Evidence Hub con ese email. Si aún no tienes cuenta, créala con el mismo email y listo."],
+    ["Arriba ves en directo qué regalos quedan y quién los ha encontrado. Cuando se acaben, la consulta sigue abierta para darse un paseo."],
+  ];
+  const ul = el("ul", { className: "como" });
+  pasos.forEach(([t], n) => { const li = el("li"); li.dataset.n = n + 1; li.innerHTML = t; ul.append(li); });
+  abrirHoja("Cómo funcionan los regalos", [ul, botonCerrar("Entendido")], null, { img: "regalo" });
+}
+
+function confeti(cuantos = 150) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const cv = $("confeti"), cx = cv.getContext("2d");
+  cv.width = innerWidth; cv.height = innerHeight;
+  const ps = Array.from({ length: cuantos }, () => ({ x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * .5, v: 2 + Math.random() * 4, r: Math.random() * 6.28, s: 5 + Math.random() * 6, c: ["#d4af37", "#fbf3dc", "#004aad", "#fff"][Math.floor(Math.random() * 4)] }));
+  let t = 0;
+  (function f() {
+    cx.clearRect(0, 0, cv.width, cv.height);
+    for (const p of ps) { p.y += p.v; p.x += Math.sin(p.y / 30); p.r += .1; cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r); cx.fillStyle = p.c; cx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); cx.restore(); }
+    if (++t < (cuantos > 100 ? 230 : 140)) requestAnimationFrame(f); else cx.clearRect(0, 0, cv.width, cv.height);
+  })();
+}
+
+/* ================= Escena 3D ================= */
+const lienzo = $("lienzo");
+const movil = matchMedia("(pointer: coarse)").matches;
+const renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true, powerPreference: "high-performance" });
+renderer.setPixelRatio(Math.min(devicePixelRatio, movil ? 1.75 : 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.88;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("#e9e2d4");
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.4;
+
+const camera = new THREE.PerspectiveCamera(70, 1, 0.05, 30);
+camera.rotation.order = "YXZ";
+const CENTRO = new THREE.Vector3(0, 1.58, 0.75);
+camera.position.copy(CENTRO);
+let yaw = 0, pitch = -0.14;
+
+const mat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.72, metalness: 0, ...o });
+function sombra(m, cast = true) { m.castShadow = cast; m.receiveShadow = true; return m; }
+function caja(w, h, d, material, r = 0.015) {
+  const rr = Math.min(r, w / 2 - 0.001, h / 2 - 0.001, d / 2 - 0.001);
+  const g = rr > 0.002 ? new RoundedBoxGeometry(w, h, d, 3, rr) : new THREE.BoxGeometry(w, h, d);
+  return sombra(new THREE.Mesh(g, material));
+}
+function cil(rt, rb, h, material, seg = 24) { return sombra(new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), material)); }
+function esf(r, material, seg = 24) { return sombra(new THREE.Mesh(new THREE.SphereGeometry(r, seg, Math.round(seg * .75)), material)); }
+function en(o, x, y, z) { o.position.set(x, y, z); return o; }
+const ARRIBA = new THREE.Vector3(0, 1, 0);
+function barra(a, b, r, material) {
+  const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b);
+  const m = cil(r, r, A.distanceTo(B), material, 12);
+  m.position.copy(A).add(B).multiplyScalar(0.5);
+  m.quaternion.setFromUnitVectors(ARRIBA, B.clone().sub(A).normalize());
+  return m;
+}
+function textura(w, h, pintar, repetir) {
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  pintar(c.getContext("2d"), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  if (repetir) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...repetir); }
+  return t;
+}
+const plano = (w, h, material) => sombra(new THREE.Mesh(new THREE.PlaneGeometry(w, h), material), false);
+
+const M = {
+  pared: mat("#ebe1cf", { roughness: 0.95 }),
+  paredAcento: mat("#d3deee", { roughness: 0.95 }),
+  zocalo: mat("#d9cdb6"),
+  techo: mat("#f7f4ee", { roughness: 1 }),
+  metal: mat("#aab2c0", { roughness: 0.35, metalness: 0.7 }),
+  metalOscuro: mat("#4a5160", { roughness: 0.4, metalness: 0.6 }),
+  negro: mat("#1c1f26", { roughness: 0.5 }),
+  azulCamilla: mat("#2b4a7a", { roughness: 0.55 }),
+  hueso: mat("#f1e9d4", { roughness: 0.6 }),
+  maderaClara: mat("#c89a68", { roughness: 0.6 }),
+  maderaOscura: mat("#8a6440", { roughness: 0.6 }),
+  terracota: mat("#c46b45", { roughness: 0.85 }),
+  hoja: mat("#3f8f52", { roughness: 0.6, side: THREE.DoubleSide }),
+  hojaClara: mat("#5aae66", { roughness: 0.6, side: THREE.DoubleSide }),
+  azulMarca: mat("#004aad", { roughness: 0.5 }),
+  oro: mat("#d4af37", { roughness: 0.3, metalness: 0.6, emissive: "#6b5310", emissiveIntensity: 0.25 }),
+  plasticoClaro: mat("#e9edf3", { roughness: 0.4 }),
+};
+
+/* Habitación: 6 x 5 x 2,8 m */
+const AN = 6, FO = 5, AL = 2.8;
+const madera = textura(1024, 1024, (g, w, h) => {
+  const tonos = ["#c49a6c", "#bb8f61", "#cba374", "#b98c5c", "#c79e6f"];
+  const tabla = w / 6;
+  for (let i = 0; i < 6; i++) {
+    let y = -Math.random() * h;
+    while (y < h) {
+      const largo = h * (0.45 + Math.random() * 0.5);
+      g.fillStyle = tonos[Math.floor(Math.random() * tonos.length)];
+      g.fillRect(i * tabla, y, tabla, largo);
+      g.strokeStyle = "rgba(90,60,30,.10)"; g.lineWidth = 2;
+      for (let k = 0; k < 9; k++) { const x = i * tabla + 8 + Math.random() * (tabla - 16); g.beginPath(); g.moveTo(x, y); g.bezierCurveTo(x + 6, y + largo * .3, x - 6, y + largo * .6, x + 3, y + largo); g.stroke(); }
+      g.fillStyle = "rgba(70,45,20,.55)"; g.fillRect(i * tabla, y, tabla, 3);
+      y += largo;
+    }
+    g.fillStyle = "rgba(70,45,20,.5)"; g.fillRect(i * tabla, 0, 3, h);
+  }
+}, [2.2, 2.2]);
+const suelo = new THREE.Mesh(new THREE.PlaneGeometry(AN, FO), mat("#ffffff", { map: madera, roughness: 0.55 }));
+suelo.rotation.x = -Math.PI / 2; suelo.receiveShadow = true; scene.add(suelo);
+const alfombra = new THREE.Mesh(new THREE.CircleGeometry(1.15, 48), mat("#e8dcc4", { roughness: 1 }));
+alfombra.rotation.x = -Math.PI / 2; alfombra.position.set(-0.3, 0.004, 0.6); alfombra.receiveShadow = true; scene.add(alfombra);
+const alfombraBorde = new THREE.Mesh(new THREE.RingGeometry(1.0, 1.08, 48), mat("#d4af37", { roughness: 1 }));
+alfombraBorde.rotation.x = -Math.PI / 2; alfombraBorde.position.set(-0.3, 0.006, 0.6); scene.add(alfombraBorde);
+
+function pared(w, material, x, z, ry) { const p = plano(w, AL, material); p.position.set(x, AL / 2, z); p.rotation.y = ry; scene.add(p); return p; }
+pared(AN, M.pared, 0, -FO / 2, 0);
+pared(AN, M.pared, 0, FO / 2, Math.PI);
+pared(FO, M.paredAcento, -AN / 2, 0, Math.PI / 2);
+pared(FO, M.pared, AN / 2, 0, -Math.PI / 2);
+const techo = plano(AN, FO, M.techo); techo.rotation.x = Math.PI / 2; techo.position.y = AL; scene.add(techo);
+for (const [w, x, z, ry] of [[AN, 0, -FO / 2 + 0.01, 0], [AN, 0, FO / 2 - 0.01, Math.PI], [FO, -AN / 2 + 0.01, 0, Math.PI / 2], [FO, AN / 2 - 0.01, 0, -Math.PI / 2]]) {
+  const z1 = caja(w, 0.12, 0.02, M.zocalo, 0.004); z1.position.set(x, 0.06, z); z1.rotation.y = ry; z1.castShadow = false; scene.add(z1);
+  const z2 = caja(w, 0.04, 0.025, M.zocalo, 0.004); z2.position.set(x, 1.0, z); z2.rotation.y = ry; z2.castShadow = false; scene.add(z2);
+}
+const plafon = caja(1.1, 0.04, 0.6, mat("#ffffff", { emissive: "#fff4e0", emissiveIntensity: 1.4 }), 0.01);
+plafon.position.set(0, AL - 0.02, 0); plafon.castShadow = false; scene.add(plafon);
+
+scene.add(new THREE.HemisphereLight("#fff4e4", "#9c7f5e", 0.62));
+const luzTecho = new THREE.PointLight("#ffe9c8", 9, 9, 1.6); luzTecho.position.set(0, AL - 0.25, 0); scene.add(luzTecho);
+const sol = new THREE.DirectionalLight("#ffe9cc", 2.9);
+sol.position.set(-3.6, 4.2, -5.5); sol.target.position.set(0.4, 0, 0.6);
+sol.castShadow = true; sol.shadow.mapSize.set(movil ? 1024 : 2048, movil ? 1024 : 2048);
+Object.assign(sol.shadow.camera, { left: -4.5, right: 4.5, top: 4.5, bottom: -4.5, near: 1, far: 16 });
+sol.shadow.bias = -0.0005; sol.shadow.normalBias = 0.02; sol.shadow.radius = 4;
+scene.add(sol, sol.target);
+
+const objetos = {};
+const tocables = [];
+function registrar(id, grupo, opciones = {}) {
+  grupo.userData.id = id;
+  grupo.traverse((m) => { if (m.isMesh) { m.userData.obj = id; tocables.push(m); } });
+  objetos[id] = { id, grupo, t: 0, meta: 0, meneo: 0, ...opciones };
+  return objetos[id];
+}
+function objeto(id, grupo, opciones = {}) { scene.add(grupo); return registrar(id, grupo, opciones); }
+
+/* ---- Pared del fondo ---- */
+{ // Ventana con lluvia
+  const g = new THREE.Group();
+  const cielo = textura(512, 512, (c, w, h) => {
+    const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#9fb8d6"); gr.addColorStop(1, "#d7e3f0"); c.fillStyle = gr; c.fillRect(0, 0, w, h);
+    c.fillStyle = "#8aa0bb"; for (let i = 0; i < 7; i++) { const x = i * 80 - 10, hh = 120 + Math.random() * 160; c.fillRect(x, h - hh, 70, hh); }
+    c.fillStyle = "#a9bdd4"; for (let i = 0; i < 7; i++) for (let k = 0; k < 6; k++) if (Math.random() > .4) c.fillRect(i * 80 + 8 + (k % 3) * 20, h - 40 - Math.floor(k / 3) * 40 - Math.random() * 60, 10, 14);
+    c.strokeStyle = "rgba(255,255,255,.55)"; c.lineWidth = 2; for (let i = 0; i < 90; i++) { const x = Math.random() * w, y = Math.random() * h; c.beginPath(); c.moveTo(x, y); c.lineTo(x - 6, y + 22); c.stroke(); }
+  });
+  const vidrio = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 1.1), new THREE.MeshBasicMaterial({ map: cielo, toneMapped: false }));
+  en(vidrio, 0, 0, 0.005); g.add(vidrio);
+  const marco = mat("#ffffff", { roughness: 0.4 });
+  g.add(en(caja(1.46, 0.08, 0.08, marco), 0, 0.59, 0.03), en(caja(1.46, 0.08, 0.08, marco), 0, -0.59, 0.03), en(caja(0.08, 1.26, 0.08, marco), -0.69, 0, 0.03), en(caja(0.08, 1.26, 0.08, marco), 0.69, 0, 0.03), en(caja(0.05, 1.1, 0.05, marco), 0, 0, 0.03), en(caja(1.3, 0.05, 0.05, marco), 0, 0.05, 0.03));
+  g.add(en(caja(1.6, 0.05, 0.16, marco), 0, -0.64, 0.08));
+  g.position.set(-1.55, 1.72, -FO / 2);
+  objeto("ventana", g);
+}
+{ // Título enmarcado
+  const g = new THREE.Group();
+  const diploma = textura(512, 360, (c, w, h) => {
+    c.fillStyle = "#fffcf2"; c.fillRect(0, 0, w, h); c.strokeStyle = "#c9a54a"; c.lineWidth = 6; c.strokeRect(18, 18, w - 36, h - 36);
+    c.fillStyle = "#11265a"; c.font = "italic 34px Georgia"; c.textAlign = "center"; c.fillText("Graduado en Fisioterapia", w / 2, 95);
+    c.font = "bold 40px Georgia"; c.fillText("Juanmi", w / 2, 165);
+    c.fillStyle = "#b6ae9c"; for (let i = 0; i < 4; i++) c.fillRect(110, 205 + i * 22, w - 220, 6);
+    c.fillStyle = "#d4af37"; c.beginPath(); c.arc(w - 90, h - 80, 32, 0, 7); c.fill();
+  });
+  g.add(caja(0.72, 0.54, 0.04, M.maderaOscura, 0.008));
+  const lam = plano(0.6, 0.42, mat("#ffffff", { map: diploma, roughness: 0.5 })); en(lam, 0, 0, 0.022); g.add(lam);
+  g.position.set(0.15, 1.85, -FO / 2 + 0.03); g.rotation.z = -0.045;
+  objeto("cuadro", g);
+}
+{ // Camilla con toalla
+  const g = new THREE.Group();
+  g.add(en(caja(1.9, 0.11, 0.68, M.azulCamilla, 0.04), 0, 0.72, 0));
+  g.add(en(caja(1.86, 0.03, 0.64, mat("#23406c")), 0, 0.655, 0));
+  for (const [x, z] of [[-0.82, -0.26], [0.82, -0.26], [-0.82, 0.26], [0.82, 0.26]]) g.add(en(cil(0.025, 0.025, 0.64, M.metal, 12), x, 0.33, z));
+  g.add(en(caja(1.7, 0.035, 0.035, M.metal), 0, 0.14, -0.26), en(caja(1.7, 0.035, 0.035, M.metal), 0, 0.14, 0.26));
+  g.add(en(caja(0.38, 0.07, 0.4, mat("#f3f5f9"), 0.03), -0.72, 0.81, 0));
+  const pivote = new THREE.Group(); pivote.position.set(0.88, 0.785, 0);
+  const rayas = textura(256, 256, (c, w, h) => { c.fillStyle = "#ffffff"; c.fillRect(0, 0, w, h); c.fillStyle = "#cfe0f6"; for (let i = 0; i < 4; i++) c.fillRect(0, 30 + i * 60, w, 12); });
+  const toalla = caja(1.05, 0.025, 0.6, mat("#ffffff", { map: rayas, roughness: 0.95 }), 0.01); toalla.position.x = -0.52;
+  pivote.add(toalla); g.add(pivote);
+  g.add(en(caja(0.06, 0.008, 0.012, mat("#7a3fa0")), 0.4, 0.78, 0.05));
+  g.position.set(0.45, 0, -FO / 2 + 0.55);
+  objeto("camilla", g, { toggle: true, anim: (o, t) => { pivote.rotation.z = t * 2.6; } });
+}
+{ // Zapatilla abandonada, asomando por debajo de la camilla (perfil de zapatilla extruido, con suela, raya, cuello y cordones)
+  const g = new THREE.Group();
+  const blanco = mat("#eee8da", { roughness: 0.85 }), suela = mat("#fbfaf6", { roughness: 0.7 }), azul = mat("#1d3f8f", { roughness: 0.55 }), cordon = mat("#ffffff", { roughness: 0.9 }), hueco = mat("#3a3530", { roughness: 1 });
+  const extruir = (pintar, fondo, bisel, material) => {
+    const forma = new THREE.Shape(); pintar(forma);
+    const geo = new THREE.ExtrudeGeometry(forma, { depth: fondo, bevelEnabled: true, bevelThickness: bisel, bevelSize: bisel, bevelSegments: 4, curveSegments: 18 });
+    geo.translate(0, 0, -fondo / 2);
+    return sombra(new THREE.Mesh(geo, material));
+  };
+  // Empeine: talón alto, cuello hundido, lengüeta y caída hasta la puntera
+  g.add(extruir((p) => {
+    p.moveTo(-0.148, 0.03); p.lineTo(-0.152, 0.085);
+    p.quadraticCurveTo(-0.15, 0.118, -0.118, 0.114);
+    p.quadraticCurveTo(-0.075, 0.098, -0.045, 0.104);
+    p.quadraticCurveTo(-0.025, 0.134, 0.004, 0.122);
+    p.lineTo(0.085, 0.074);
+    p.quadraticCurveTo(0.148, 0.06, 0.152, 0.03);
+    p.lineTo(-0.148, 0.03);
+  }, 0.066, 0.014, blanco));
+  // Mediasuela blanca con la puntera levantada y suela azul debajo
+  const perfilSuela = (alto) => (p) => { p.moveTo(-0.162, 0); p.lineTo(0.14, 0); p.quadraticCurveTo(0.172, 0.004, 0.17, alto); p.lineTo(-0.162, alto); p.lineTo(-0.162, 0); };
+  g.add(en(extruir(perfilSuela(0.034), 0.086, 0.006, suela), 0, 0.008, 0));
+  g.add(extruir(perfilSuela(0.01), 0.088, 0.006, azul));
+  // Rayas azules en los dos costados
+  for (const z of [0.048, -0.048]) {
+    const r = extruir((p) => { p.moveTo(-0.07, 0.045); p.lineTo(-0.035, 0.045); p.lineTo(0.035, 0.095); p.lineTo(0.0, 0.095); p.lineTo(-0.07, 0.045); }, 0.004, 0.002, azul);
+    r.position.z = z; g.add(r);
+    const t = extruir((p) => { p.moveTo(-0.135, 0.04); p.lineTo(-0.105, 0.04); p.lineTo(-0.105, 0.1); p.lineTo(-0.135, 0.1); p.lineTo(-0.135, 0.04); }, 0.004, 0.002, azul);
+    t.position.z = z; g.add(t);
+  }
+  // Boca de la zapatilla
+  const boca = esf(1, hueco, 20); boca.scale.set(0.05, 0.008, 0.03); g.add(en(boca, -0.085, 0.112, 0));
+  // Cordones cruzando la lengüeta y uno suelto por el suelo
+  for (let i = 0; i < 4; i++) {
+    const x = 0.012 + i * 0.019, y = 0.126 - (x - 0.004) * 0.58;
+    const c = caja(0.007, 0.006, 0.07, cordon, 0.002); c.rotation.z = -0.52; g.add(en(c, x, y + 0.006, 0));
+  }
+  const suelto = caja(0.13, 0.005, 0.008, cordon, 0.002); suelto.rotation.set(0, 0.7, -0.35); g.add(en(suelto, 0.02, 0.05, 0.085));
+  const punta = caja(0.11, 0.005, 0.008, cordon, 0.002); punta.rotation.y = 0.2; g.add(en(punta, 0.1, 0.004, 0.13));
+  g.position.set(0.0, 0, -FO / 2 + 0.93); g.rotation.y = 0.5; g.scale.setScalar(1.45);
+  objeto("zapatilla", g);
+}
+{ // Taburete
+  const g = new THREE.Group();
+  g.add(en(cil(0.2, 0.2, 0.07, mat("#2c3340", { roughness: 0.45 }), 32), 0, 0.55, 0));
+  g.add(en(cil(0.025, 0.025, 0.4, M.metal), 0, 0.32, 0));
+  for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2; g.add(barra([0, 0.1, 0], [Math.cos(a) * 0.24, 0.05, Math.sin(a) * 0.24], 0.015, M.metalOscuro)); g.add(en(esf(0.03, M.negro, 12), Math.cos(a) * 0.24, 0.03, Math.sin(a) * 0.24)); }
+  g.add(en(esf(0.033, mat("#cde05a"), 16), 0.05, 0.035, 0.1));
+  g.position.set(1.15, 0, -1.25);
+  objeto("taburete", g);
+}
+{ // Ultrasonidos en su carrito
+  const g = new THREE.Group();
+  g.add(en(caja(0.56, 0.03, 0.42, M.plasticoClaro), 0, 0.82, 0), en(caja(0.56, 0.03, 0.42, M.plasticoClaro), 0, 0.42, 0));
+  for (const [x, z] of [[-0.25, -0.18], [0.25, -0.18], [-0.25, 0.18], [0.25, 0.18]]) { g.add(en(cil(0.015, 0.015, 0.8, M.metal, 10), x, 0.43, z)); g.add(en(esf(0.03, M.negro, 10), x, 0.03, z)); }
+  g.add(en(caja(0.46, 0.22, 0.32, mat("#e4e9f1", { roughness: 0.35 }), 0.04), 0, 0.95, 0));
+  const pantalla = textura(256, 128, (c, w, h) => { c.fillStyle = "#14305e"; c.fillRect(0, 0, w, h); c.fillStyle = "#7fe0c4"; c.font = "bold 44px monospace"; c.textAlign = "center"; c.fillText("1 MHz", w / 2, 58); c.font = "26px monospace"; c.fillText("1,5 W/cm²", w / 2, 102); });
+  const pan = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.1), new THREE.MeshBasicMaterial({ map: pantalla, toneMapped: false }));
+  pan.position.set(-0.07, 0.97, 0.162); g.add(pan);
+  const b1 = cil(0.025, 0.025, 0.02, M.oro, 20); b1.rotation.x = Math.PI / 2; g.add(en(b1, 0.13, 1.0, 0.165));
+  const b2 = cil(0.02, 0.02, 0.02, M.metalOscuro, 20); b2.rotation.x = Math.PI / 2; g.add(en(b2, 0.13, 0.93, 0.165));
+  const tapa = new THREE.Group(); tapa.position.set(0, 1.065, -0.16);
+  tapa.add(en(caja(0.44, 0.02, 0.3, mat("#d6dde8", { roughness: 0.35 }), 0.008), 0, 0, 0.15)); g.add(tapa);
+  const nota = en(caja(0.09, 0.004, 0.07, mat("#ffe680")), 0.05, 1.063, 0.0); nota.visible = false; g.add(nota);
+  const curva = new THREE.CatmullRomCurve3([new THREE.Vector3(0.23, 0.95, 0.05), new THREE.Vector3(0.36, 0.85, 0.1), new THREE.Vector3(0.33, 0.62, 0.16), new THREE.Vector3(0.2, 0.47, 0.12)]);
+  g.add(sombra(new THREE.Mesh(new THREE.TubeGeometry(curva, 32, 0.008, 8), M.negro)));
+  g.add(en(cil(0.025, 0.035, 0.12, mat("#2c3340"), 14), 0.18, 0.5, 0.1));
+  g.add(en(cil(0.035, 0.035, 0.12, mat("#9fd3f0", { roughness: 0.2 }), 16), -0.15, 0.5, 0));
+  g.position.set(1.85, 0, -1.95); g.rotation.y = -0.5;
+  objeto("ultrasonidos", g, { toggle: true, anim: (o, t) => { tapa.rotation.x = -t * 1.25; nota.visible = t > 0.3 && paso >= 2; } });
+}
+
+/* ---- Pared derecha ---- */
+{ // Cajonera con ordenador
+  const g = new THREE.Group();
+  g.add(en(caja(0.84, 0.04, 0.52, M.maderaOscura, 0.01), 0, 0.77, 0));
+  g.add(en(caja(0.8, 0.75, 0.48, M.maderaClara, 0.01), 0, 0.375, -0.01));
+  const cajones = [];
+  for (let i = 0; i < 3; i++) {
+    const c = new THREE.Group(); c.position.set(0, 0.62 - i * 0.235, 0.24);
+    c.add(caja(0.74, 0.21, 0.03, mat("#d3a674", { roughness: 0.55 }), 0.01));
+    c.add(en(caja(0.22, 0.025, 0.03, M.metal, 0.008), 0, 0.03, 0.03));
+    const fondo = caja(0.7, 0.16, 0.4, mat("#b88b5d"), 0.004); fondo.position.set(0, -0.01, -0.21); c.add(fondo);
+    const colores = [["#c9d6f0", "#e4e9f1"], ["#ffffff", "#fff4cc"], ["#2c3340", "#d64545"]][i];
+    for (let k = 0; k < 5; k++) c.add(en(caja(0.1 + Math.random() * 0.06, 0.03, 0.06 + Math.random() * 0.06, mat(colores[k % 2]), 0.005), -0.25 + k * 0.12, 0.085, -0.15 - Math.random() * 0.1));
+    g.add(c); cajones.push(c);
+  }
+  g.position.set(AN / 2 - 0.27, 0, -0.95); g.rotation.y = -Math.PI / 2;
+  scene.add(g);
+  cajones.forEach((c, i) => registrar("cajon" + (i + 1), c, { toggle: true, anim: (o, t) => { c.position.z = 0.24 + t * 0.32; } }));
+  const o = new THREE.Group();
+  const agenda = textura(512, 320, (c, w, h) => {
+    c.fillStyle = "#f4f8ff"; c.fillRect(0, 0, w, h); c.fillStyle = "#004aad"; c.fillRect(0, 0, w, 50);
+    c.fillStyle = "#fff"; c.font = "bold 26px sans-serif"; c.fillText("Agenda · martes", 18, 34);
+    const citas = ["9:00  Lumbalgia", "10:00 Hombro", "11:00 Tobillo", "12:30 Rodilla", "16:00 Cervical", "17:00 Suelo pélvico", "18:00 Aquíleo"];
+    c.font = "20px sans-serif"; citas.forEach((t, i) => { c.fillStyle = i % 2 ? "#e8f0fc" : "#fff"; c.fillRect(10, 60 + i * 34, w - 20, 30); c.fillStyle = "#11265a"; c.fillText(t, 22, 82 + i * 34); });
+    c.strokeStyle = "#d64545"; c.lineWidth = 3; c.font = "bold 20px sans-serif"; c.fillStyle = "#d64545"; c.fillText("¡llamar gestoría!", w - 200, 300); c.beginPath(); c.moveTo(w - 200, 306); c.lineTo(w - 22, 306); c.stroke();
+  });
+  o.add(en(caja(0.56, 0.36, 0.03, M.negro, 0.012), 0, 1.13, 0));
+  const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.52, 0.32), new THREE.MeshBasicMaterial({ map: agenda, toneMapped: false })); scr.position.set(0, 1.13, 0.017); o.add(scr);
+  o.add(en(cil(0.02, 0.02, 0.16, M.negro), 0, 0.88, -0.02), en(caja(0.2, 0.015, 0.14, M.negro, 0.006), 0, 0.8, -0.02));
+  o.add(en(caja(0.42, 0.015, 0.13, mat("#e7eaf0"), 0.005), 0, 0.797, 0.17));
+  o.position.set(AN / 2 - 0.3, 0, -0.95); o.rotation.y = -Math.PI / 2;
+  objeto("ordenador", o);
+}
+{ // Nevera pequeña
+  const g = new THREE.Group();
+  const W = 0.58, H = 0.86, D = 0.56;
+  const blancoNevera = mat("#f3f6fa", { roughness: 0.3 });
+  const interior = mat("#dfe7f1", { roughness: 0.7, emissive: "#cfe2ff", emissiveIntensity: 0.06 });
+  g.add(en(caja(W, 0.04, D, blancoNevera, 0.01), 0, H - 0.02, 0), en(caja(W, 0.04, D, blancoNevera, 0.01), 0, 0.02, 0));
+  g.add(en(caja(0.03, H, D, blancoNevera, 0.008), -W / 2 + 0.015, H / 2, 0), en(caja(0.03, H, D, blancoNevera, 0.008), W / 2 - 0.015, H / 2, 0));
+  g.add(en(caja(W, H, 0.03, interior, 0.005), 0, H / 2, -D / 2 + 0.015));
+  g.add(en(caja(W - 0.06, 0.012, D - 0.06, mat("#ffffff", { transparent: true, opacity: 0.6, roughness: 0.1 }), 0.003), 0, 0.45, 0));
+  g.add(en(caja(0.2, 0.07, 0.15, mat("#8fd0f2", { roughness: 0.3 }), 0.025), -0.12, 0.08, 0.02), en(caja(0.2, 0.07, 0.15, mat("#8fd0f2", { roughness: 0.3 }), 0.025), 0.12, 0.08, -0.04));
+  g.add(en(caja(0.24, 0.1, 0.16, mat("#ffffff", { transparent: true, opacity: 0.8 }), 0.02), 0, 0.51, 0));
+  g.add(en(caja(0.18, 0.07, 0.12, mat("#f0b45a"), 0.01), 0, 0.5, 0));
+  const notaNevera = en(caja(0.09, 0.003, 0.07, mat("#ffe680")), -0.12, 0.118, 0.02); notaNevera.rotation.y = 0.3; g.add(notaNevera);
+  const luzDentro = new THREE.PointLight("#dff0ff", 0, 0.9, 2); luzDentro.position.set(0, 0.7, 0); g.add(luzDentro);
+  const bisagra = new THREE.Group(); bisagra.position.set(-W / 2, 0, D / 2);
+  const puerta = caja(W, H, 0.045, blancoNevera, 0.02); puerta.position.set(W / 2, H / 2, 0.02); bisagra.add(puerta);
+  bisagra.add(en(caja(0.03, 0.34, 0.03, M.metal, 0.01), W - 0.06, H / 2 + 0.05, 0.06));
+  const postit = plano(0.11, 0.11, mat("#fff2a8", { roughness: 0.9 })); postit.position.set(0.18, 0.68, 0.045); postit.rotation.z = 0.08; bisagra.add(postit);
+  bisagra.add(en(esf(0.02, M.azulMarca, 12), 0.18, 0.74, 0.05));
+  g.add(bisagra);
+  g.position.set(AN / 2 - 0.32, 0, 0.3); g.rotation.y = -Math.PI / 2;
+  objeto("nevera", g, { toggle: true, anim: (o, t) => { bisagra.rotation.y = -t * 1.9; luzDentro.intensity = t * 0.35; } });
+}
+{ // Silla
+  const g = new THREE.Group();
+  g.add(en(caja(0.46, 0.06, 0.44, M.azulMarca, 0.025), 0, 0.46, 0));
+  const respaldo = caja(0.46, 0.4, 0.05, M.azulMarca, 0.025); respaldo.rotation.x = -0.1; g.add(en(respaldo, 0, 0.72, -0.22));
+  for (const [x, z] of [[-0.2, -0.19], [0.2, -0.19], [-0.2, 0.19], [0.2, 0.19]]) g.add(en(cil(0.015, 0.015, 0.44, M.metalOscuro, 10), x, 0.22, z));
+  g.add(en(esf(0.015, mat("#ff8fb1"), 10), 0.05, 0.43, 0.1));
+  g.position.set(AN / 2 - 0.55, 0, 1.55); g.rotation.y = -Math.PI / 2 - 0.35;
+  objeto("silla", g);
+}
+
+/* ---- Pared izquierda ---- */
+{ // Perchero con bata
+  const g = new THREE.Group();
+  g.add(en(cil(0.022, 0.022, 1.8, M.maderaOscura, 12), 0, 0.9, 0));
+  for (let i = 0; i < 3; i++) { const a = (i / 3) * Math.PI * 2; g.add(barra([0, 0.15, 0], [Math.cos(a) * 0.28, 0.0, Math.sin(a) * 0.28], 0.018, M.maderaOscura)); }
+  for (let i = 0; i < 4; i++) { const a = (i / 4) * Math.PI * 2 + 0.4; g.add(barra([0, 1.72, 0], [Math.cos(a) * 0.12, 1.8, Math.sin(a) * 0.12], 0.012, M.maderaOscura)); }
+  const tela = mat("#ffffff", { roughness: 0.9, side: THREE.DoubleSide });
+  const cuerpo = sombra(new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.3, 1.05, 24, 1, true), tela)); cuerpo.scale.z = 0.5; cuerpo.position.y = 1.2; g.add(cuerpo);
+  const hombros = esf(0.18, tela); hombros.scale.set(1.05, 0.35, 0.55); hombros.position.y = 1.7; g.add(hombros);
+  g.add(barra([-0.17, 1.68, 0], [-0.27, 1.12, 0.02], 0.05, tela), barra([0.17, 1.68, 0], [0.27, 1.12, 0.02], 0.05, tela));
+  g.add(en(caja(0.13, 0.13, 0.01, mat("#f2f4f8")), -0.12, 1.12, 0.12));
+  g.add(en(cil(0.006, 0.006, 0.09, M.azulMarca, 8), -0.14, 1.2, 0.13), en(cil(0.006, 0.006, 0.07, mat("#d64545"), 8), -0.11, 1.19, 0.13));
+  g.add(en(caja(0.012, 0.9, 0.01, mat("#e6e9ef")), 0, 1.2, 0.14));
+  g.position.set(-AN / 2 + 0.4, 0, -FO / 2 + 0.45); g.rotation.y = Math.PI / 2 + 0.4;
+  objeto("bata", g);
+}
+{ // Esqueleto
+  const g = new THREE.Group();
+  g.add(en(cil(0.22, 0.25, 0.04, M.metalOscuro, 28), 0, 0.02, 0), en(cil(0.014, 0.014, 0.9, M.metal, 10), 0, 0.47, -0.06));
+  const H = M.hueso;
+  const craneo = new THREE.Group(); craneo.position.y = 1.6;
+  const k = esf(0.1, H, 28); k.scale.set(0.9, 1.05, 1.05); craneo.add(k);
+  craneo.add(en(caja(0.11, 0.05, 0.08, H, 0.02), 0, -0.085, 0.035));
+  craneo.add(en(esf(0.024, M.negro, 12), -0.035, 0.0, 0.085), en(esf(0.024, M.negro, 12), 0.035, 0.0, 0.085), en(esf(0.012, M.negro, 8), 0, -0.04, 0.095));
+  g.add(craneo);
+  for (let i = 0; i < 18; i++) g.add(en(cil(0.019, 0.019, 0.022, H, 10), 0, 0.98 + i * 0.03, -0.03));
+  for (let i = 0; i < 6; i++) { const c = sombra(new THREE.Mesh(new THREE.TorusGeometry(0.115 - Math.abs(i - 1.5) * 0.008, 0.009, 6, 28), H)); c.rotation.x = Math.PI / 2 + 0.25; c.scale.set(1, 0.78, 1); c.position.set(0, 1.42 - i * 0.045, 0.0); g.add(c); }
+  g.add(barra([-0.17, 1.46, 0], [0.17, 1.46, 0], 0.012, H));
+  const pelvis = sombra(new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.028, 8, 24), H)); pelvis.rotation.x = Math.PI / 2; pelvis.scale.set(1.15, 0.75, 1); pelvis.position.y = 0.97; g.add(pelvis);
+  for (const s of [-1, 1]) {
+    g.add(barra([s * 0.18, 1.45, 0], [s * 0.22, 1.15, 0.02], 0.016, H), barra([s * 0.22, 1.15, 0.02], [s * 0.24, 0.9, 0.06], 0.013, H), en(esf(0.03, H, 12), s * 0.245, 0.86, 0.07));
+    g.add(barra([s * 0.09, 0.95, 0], [s * 0.1, 0.53, 0.01], 0.02, H), barra([s * 0.1, 0.53, 0.01], [s * 0.1, 0.1, 0], 0.016, H), en(caja(0.06, 0.03, 0.13, H, 0.012), s * 0.1, 0.075, 0.04));
+    g.add(en(esf(0.028, H, 12), s * 0.1, 0.53, 0.015));
+  }
+  g.position.set(-AN / 2 + 0.45, 0, -0.75); g.rotation.y = Math.PI / 2 - 0.25;
+  objeto("esqueleto", g, { pulso: true, anim: (o, t) => { craneo.rotation.y = Math.sin(t * Math.PI) * 0.5; } });
+}
+{ // Póster de la columna
+  const g = new THREE.Group();
+  const p = textura(400, 560, (c, w, h) => {
+    c.fillStyle = "#fbf7ee"; c.fillRect(0, 0, w, h); c.fillStyle = "#11265a"; c.font = "bold 30px sans-serif"; c.textAlign = "center"; c.fillText("COLUMNA VERTEBRAL", w / 2, 50);
+    for (let i = 0; i < 24; i++) { const y = 80 + i * 18.5, x = w / 2 + Math.sin(i / 24 * Math.PI * 2.2) * 26; c.fillStyle = i < 7 ? "#e7c9a3" : i < 19 ? "#e0b98c" : "#d6a676"; c.beginPath(); c.ellipse(x, y, 34 - (i < 7 ? 8 : 0), 7.5, 0, 0, 7); c.fill(); c.fillStyle = "#c46b45"; c.fillRect(x + 34, y - 1, 26, 3); }
+    c.fillStyle = "#ffe680"; c.fillRect(w / 2 + 70, 455, 90, 60); c.fillStyle = "#7a5800"; c.font = "16px sans-serif"; c.fillText("aquí duele", w / 2 + 115, 482); c.fillText("todo", w / 2 + 115, 502);
+  });
+  g.add(plano(0.6, 0.84, mat("#ffffff", { map: p, roughness: 0.7 })));
+  g.position.set(-AN / 2 + 0.01, 1.7, 0.45); g.rotation.y = Math.PI / 2;
+  objeto("poster", g);
+}
+{ // Poto
+  const g = new THREE.Group();
+  g.add(en(cil(0.2, 0.15, 0.36, M.terracota, 28), 0, 0.18, 0), en(cil(0.21, 0.21, 0.04, mat("#b35e3a"), 28), 0, 0.36, 0), en(cil(0.185, 0.185, 0.01, mat("#4a3426"), 24), 0, 0.345, 0));
+  const hojaGeo = new THREE.SphereGeometry(0.08, 14, 10);
+  for (let i = 0; i < 26; i++) {
+    const a = Math.random() * Math.PI * 2, r = 0.05 + Math.random() * 0.25, y = 0.42 + Math.random() * 0.6 - r * 0.6;
+    const l = sombra(new THREE.Mesh(hojaGeo, i % 3 ? M.hoja : M.hojaClara)); l.scale.set(1, 0.25, 0.62); l.position.set(Math.cos(a) * r, y, Math.sin(a) * r); l.rotation.set(Math.random() - 0.5, -a, (Math.random() - 0.5) * 0.9); g.add(l);
+    g.add(barra([0, 0.36, 0], [Math.cos(a) * r * 0.85, y, Math.sin(a) * r * 0.85], 0.005, M.hoja));
+  }
+  g.position.set(-AN / 2 + 0.35, 0, 1.55);
+  objeto("maceta", g);
+}
+{ // Fitball
+  const g = new THREE.Group();
+  const bola = textura(512, 256, (c, w, h) => { c.fillStyle = "#4f86ec"; c.fillRect(0, 0, w, h); c.fillStyle = "#6c9cf2"; c.fillRect(0, h * 0.46, w, h * 0.08); });
+  const b = esf(0.33, mat("#ffffff", { map: bola, roughness: 0.35 }), 40); b.position.y = 0.33; g.add(b);
+  g.position.set(-1.95, 0, 0.35);
+  objeto("fitball", g, { pulso: true, anim: (o, t) => { const s = Math.sin(t * Math.PI); b.position.x = s * 0.25; b.rotation.z = -s * 0.75; } });
+}
+{ // Foam roller
+  const g = new THREE.Group();
+  const rr = textura(256, 64, (c, w, h) => { c.fillStyle = "#2fb39a"; c.fillRect(0, 0, w, h); c.fillStyle = "#23907c"; for (let i = 0; i < 16; i++) c.fillRect(i * 16, 0, 6, h); });
+  const r = cil(0.075, 0.075, 0.9, mat("#ffffff", { map: rr, roughness: 0.8 }), 28); r.rotation.z = Math.PI / 2; r.position.y = 0.075; g.add(r);
+  g.position.set(-2.2, 0, -1.65); g.rotation.y = 0.5;
+  objeto("rodillo", g, { pulso: true, anim: (o, t) => { r.rotation.x = Math.sin(t * Math.PI) * 1.5; } });
+}
+{ // Balda con mancuernas
+  const g = new THREE.Group();
+  g.add(en(caja(0.6, 0.03, 0.22, M.maderaOscura, 0.008), 0, 1.18, 0));
+  ["#d64545", "#e0a100", "#1f9d55", "#004aad"].forEach((c, i) => { const m = cil(0.04, 0.04, 0.14, mat(c, { roughness: 0.4 }), 16); m.rotation.z = Math.PI / 2; g.add(en(m, -0.21 + i * 0.14, 1.24, 0)); });
+  g.position.set(-AN / 2 + 0.12, 0, -1.9); g.rotation.y = Math.PI / 2;
+  objeto("pesas", g);
+}
+
+/* ---- Pared de delante (a tu espalda al entrar) ---- */
+{ // Puerta
+  const g = new THREE.Group();
+  g.add(en(caja(0.95, 2.1, 0.05, mat("#a57a50", { roughness: 0.55 }), 0.01), 0, 1.05, 0));
+  for (const y of [0.55, 1.5]) g.add(en(caja(0.7, 0.7, 0.02, mat("#b78a5d"), 0.01), 0, y, 0.03));
+  g.add(en(esf(0.035, M.oro, 16), 0.38, 1.0, 0.06));
+  const marco = mat("#ffffff", { roughness: 0.5 });
+  g.add(en(caja(0.07, 2.16, 0.08, marco), -0.51, 1.08, 0), en(caja(0.07, 2.16, 0.08, marco), 0.51, 1.08, 0), en(caja(1.09, 0.07, 0.08, marco), 0, 2.16, 0));
+  g.position.set(0.9, 0, FO / 2 - 0.03); g.rotation.y = Math.PI;
+  objeto("puerta", g);
+}
+let sobre;
+{ // Escalón (donde está el regalo)
+  const g = new THREE.Group();
+  const mad = textura(256, 128, (c, w, h) => { c.fillStyle = "#c99a62"; c.fillRect(0, 0, w, h); c.strokeStyle = "rgba(110,70,30,.25)"; c.lineWidth = 2; for (let i = 0; i < 14; i++) { const y = Math.random() * h; c.beginPath(); c.moveTo(0, y); c.bezierCurveTo(w * .3, y + 8, w * .6, y - 8, w, y + 3); c.stroke(); } });
+  g.add(en(caja(0.75, 0.2, 0.42, mat("#ffffff", { map: mad, roughness: 0.55 }), 0.025), 0, 0.1, 0));
+  g.add(en(caja(0.68, 0.012, 0.36, mat("#2c3340", { roughness: 0.9 }), 0.004), 0, 0.205, 0));
+  sobre = new THREE.Group();
+  sobre.add(caja(0.26, 0.012, 0.17, M.oro, 0.004));
+  const solapa = sombra(new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.08, 3), mat("#b8962c", { roughness: 0.35, metalness: 0.5 }))); solapa.rotation.set(-Math.PI / 2, 0, Math.PI); solapa.scale.set(1, 1, 0.08); solapa.position.set(0, 0.008, -0.03); sobre.add(solapa);
+  const brillo = new THREE.PointLight("#ffd76a", 0, 1.4, 2); brillo.position.y = 0.2; sobre.add(brillo);
+  sobre.userData.brillo = brillo;
+  sobre.position.set(0, 0.22, 0); sobre.visible = false; g.add(sobre);
+  g.position.set(-1.25, 0, FO / 2 - 0.45); g.rotation.y = 0.15;
+  objeto("escalon", g);
+}
+{ // Papelera
+  const g = new THREE.Group();
+  const cubo = sombra(new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.12, 0.36, 28, 1, true), mat("#8a93a6", { roughness: 0.5, metalness: 0.3, side: THREE.DoubleSide }))); cubo.position.y = 0.18; g.add(cubo);
+  g.add(en(cil(0.12, 0.12, 0.01, mat("#6f788b"), 24), 0, 0.005, 0));
+  for (let i = 0; i < 4; i++) g.add(sombra(en(new THREE.Mesh(new THREE.IcosahedronGeometry(0.055, 0), mat("#ffffff", { roughness: 1, flatShading: true })), (Math.random() - 0.5) * 0.12, 0.33 + Math.random() * 0.04, (Math.random() - 0.5) * 0.12)));
+  g.position.set(2.2, 0, FO / 2 - 0.35);
+  objeto("papelera", g);
+}
+
+
+{ // Reloj de pared
+  const g = new THREE.Group();
+  const esfera = textura(256, 256, (c, w, h) => {
+    c.fillStyle = "#fffdf7"; c.beginPath(); c.arc(w / 2, h / 2, 120, 0, 7); c.fill();
+    c.fillStyle = "#11265a"; for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; c.save(); c.translate(w / 2, h / 2); c.rotate(a); c.fillRect(-3, -112, 6, i % 3 ? 14 : 24); c.restore(); }
+    c.strokeStyle = "#11265a"; c.lineCap = "round"; c.lineWidth = 8; c.beginPath(); c.moveTo(w / 2, h / 2); c.lineTo(w / 2 + 50 * Math.cos(-2.9), h / 2 + 50 * Math.sin(-2.9)); c.stroke();
+    c.lineWidth = 5; c.beginPath(); c.moveTo(w / 2, h / 2); c.lineTo(w / 2 + 85 * Math.cos(1.55), h / 2 + 85 * Math.sin(1.55)); c.stroke();
+    c.fillStyle = "#d4af37"; c.beginPath(); c.arc(w / 2, h / 2, 9, 0, 7); c.fill();
+  });
+  const aro = cil(0.2, 0.2, 0.05, M.metalOscuro, 40); aro.rotation.x = Math.PI / 2; g.add(aro);
+  const cara = new THREE.Mesh(new THREE.CircleGeometry(0.185, 40), mat("#ffffff", { map: esfera, roughness: 0.4 })); cara.position.z = 0.026; g.add(cara);
+  g.position.set(-1.0, 2.05, FO / 2 - 0.03); g.rotation.y = Math.PI;
+  objeto("reloj", g);
+}
+{ // Banco con toallas
+  const g = new THREE.Group();
+  g.add(en(caja(1.1, 0.06, 0.38, M.maderaClara, 0.015), 0, 0.45, 0));
+  for (const x of [-0.48, 0.48]) g.add(en(caja(0.05, 0.42, 0.34, M.maderaOscura, 0.01), x, 0.21, 0));
+  ["#ffffff", "#cfe0f6", "#ffffff", "#f6d9b8"].forEach((c, i) => g.add(en(caja(0.4, 0.06, 0.3, mat(c, { roughness: 1 }), 0.025), -0.18, 0.51 + i * 0.06, 0)));
+  const caja2 = caja(0.28, 0.16, 0.2, mat("#ffffff", { roughness: 0.6 }), 0.02); g.add(en(caja2, 0.3, 0.56, 0));
+  g.add(en(caja(0.12, 0.05, 0.005, mat("#d64545")), 0.3, 0.6, 0.101));
+  g.position.set(-2.2, 0, FO / 2 - 0.25); g.rotation.y = Math.PI;
+  objeto("banco", g);
+}
+{ // Cuadro de FisioIA en la pared derecha
+  const g = new THREE.Group();
+  const lam = textura(512, 360, (c, w, h) => {
+    const gr = c.createLinearGradient(0, 0, w, h); gr.addColorStop(0, "#0a1f4d"); gr.addColorStop(1, "#004aad"); c.fillStyle = gr; c.fillRect(0, 0, w, h);
+    // el tamaño se ajusta para que las dos frases quepan con margen
+    let t = 52; c.textAlign = "center";
+    do { c.font = `italic ${t}px Georgia`; t -= 2; } while (c.measureText("Pregunta como en consulta.").width > w * 0.84 && t > 20);
+    c.fillStyle = "#ffffff"; c.fillText("Pregunta como en consulta.", w / 2, 162);
+    c.fillStyle = "#d4af37"; c.fillText("Responde con ciencia.", w / 2, 162 + t * 1.45);
+  });
+  g.add(caja(0.9, 0.64, 0.035, mat("#ffffff", { roughness: 0.5 }), 0.006));
+  const l = plano(0.82, 0.56, mat("#ffffff", { map: lam, roughness: 0.6 })); l.position.z = 0.019; g.add(l);
+  g.position.set(AN / 2 - 0.02, 1.75, 1.2); g.rotation.y = -Math.PI / 2;
+  objeto("lamina", g);
+}
+
+/* ================= Controles ================= */
+const raycaster = new THREE.Raycaster();
+const puntero = new THREE.Vector2();
+let arrastre = null, mirado = false, foco = null, ultimoCentro = null;
+function ajustar() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.fov = w / h < 0.8 ? 80 : 66;
+  camera.updateProjectionMatrix();
+}
+addEventListener("resize", ajustar); ajustar();
+
+function objetoEn(x, y) {
+  puntero.set((x / innerWidth) * 2 - 1, -(y / innerHeight) * 2 + 1);
+  raycaster.setFromCamera(puntero, camera);
+  const hit = raycaster.intersectObjects(tocables, false)[0];
+  return hit && hit.distance < 7 ? hit.object.userData.obj : null;
+}
+function quitarAyuda() { if (!mirado) { mirado = true; $("ayuda").classList.add("fuera"); } }
+lienzo.addEventListener("pointerdown", (e) => {
+  if ($("hoja").classList.contains("visible")) { cerrarHoja(); return; }
+  arrastre = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: performance.now() };
+  try { lienzo.setPointerCapture(e.pointerId); } catch {}
+});
+lienzo.addEventListener("pointermove", (e) => {
+  if (!arrastre) { if (!movil) lienzo.classList.toggle("sobre-objeto", Boolean(objetoEn(e.clientX, e.clientY))); return; }
+  const dx = e.clientX - arrastre.x, dy = e.clientY - arrastre.y;
+  arrastre.x = e.clientX; arrastre.y = e.clientY;
+  if (Math.hypot(e.clientX - arrastre.x0, e.clientY - arrastre.y0) > 6) {
+    lienzo.classList.add("arrastrando");
+    const k = movil ? 0.0065 : 0.0045;
+    yaw += dx * k; pitch = THREE.MathUtils.clamp(pitch + dy * k * 0.8, -1.05, 0.7);
+    foco = null; quitarAyuda();
+  }
+});
+lienzo.addEventListener("pointerup", (e) => {
+  if (!arrastre) return;
+  const movido = Math.hypot(e.clientX - arrastre.x0, e.clientY - arrastre.y0);
+  const rapido = performance.now() - arrastre.t < 600;
+  arrastre = null; lienzo.classList.remove("arrastrando");
+  if (movido < 8 && rapido) { const id = objetoEn(e.clientX, e.clientY); if (id) tocar(id); }
+});
+lienzo.addEventListener("pointercancel", () => { arrastre = null; lienzo.classList.remove("arrastrando"); });
+lienzo.addEventListener("wheel", (e) => { yaw += e.deltaX * 0.002; pitch = THREE.MathUtils.clamp(pitch - e.deltaY * 0.0015, -1.05, 0.7); e.preventDefault(); }, { passive: false });
+addEventListener("keydown", (e) => {
+  if (e.key === "Escape") cerrarHoja();
+  if (e.target.tagName === "INPUT") return;
+  if (e.key === "ArrowLeft") yaw += 0.15;
+  if (e.key === "ArrowRight") yaw -= 0.15;
+  if (e.key === "ArrowUp") pitch = Math.min(0.7, pitch + 0.1);
+  if (e.key === "ArrowDown") pitch = Math.max(-1.05, pitch - 0.1);
+});
+
+function centroDe(id) { return new THREE.Box3().setFromObject(objetos[id].grupo).getCenter(new THREE.Vector3()); }
+function anguloHacia(desde, hacia) { const d = hacia.clone().sub(desde); return { yaw: Math.atan2(-d.x, -d.z), pitch: Math.atan2(d.y, Math.hypot(d.x, d.z)) }; }
+function volar(destino, mirarA, ms = 750) {
+  const a = anguloHacia(destino, mirarA);
+  let dy = a.yaw - yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+  foco = { p0: camera.position.clone(), p1: destino, y0: yaw, y1: yaw + dy, q0: pitch, q1: THREE.MathUtils.clamp(a.pitch, -1.05, 0.7), t0: performance.now(), ms };
+}
+function acercarse(id) {
+  const caja3 = new THREE.Box3().setFromObject(objetos[id].grupo);
+  const c = caja3.getCenter(new THREE.Vector3());
+  const alto = caja3.max.y - caja3.min.y;
+  const desde = new THREE.Vector3(CENTRO.x - c.x, 0, CENTRO.z - c.z);
+  const dist = Math.min(desde.length(), id.startsWith("cajon") ? 1.15 : alto > 1.2 ? 2.1 : c.y < 0.5 ? 1.3 : 1.5);
+  desde.normalize();
+  const destino = new THREE.Vector3(c.x + desde.x * dist, THREE.MathUtils.clamp(c.y + 0.55, 1.05, 1.62), c.z + desde.z * dist);
+  ultimoCentro = c;
+  // se mira un poco por debajo para que el objeto quede en la mitad de arriba, por encima de la hoja
+  // los objetos altos (esqueleto, bata, puerta) se miran por la parte de arriba
+  const mirar = alto > 1.2 ? new THREE.Vector3(c.x, caja3.max.y - 0.75, c.z) : new THREE.Vector3(c.x, c.y - 0.42, c.z);
+  if (alto > 1.2) destino.y = 1.6;
+  volar(destino, mirar);
+  $("volver").hidden = false;
+}
+function volverAlCentro() {
+  if (!ultimoCentro) return;
+  volar(CENTRO.clone(), ultimoCentro, 650);
+  $("volver").hidden = true;
+}
+$("volver").onclick = () => { cerrarHoja(); volverAlCentro(); };
+$("info").onclick = comoFunciona;
+
+/* ================= Qué pasa al tocar ================= */
+function tocar(id) {
+  const o = objetos[id];
+  if (!o) return;
+  quitarAyuda();
+  acercarse(id);
+  if (o.toggle) o.meta = 1;
+  if (o.pulso) { o.t = 0; o.meta = 1; o.vuelta = true; }
+  if (!o.toggle && !o.pulso) o.meneo = 1;
+  const espera = (f) => setTimeout(f, 600);
+  if (paso < 3 && id === LLAVE[paso]) {
+    if (paso < 2) {
+      const a = ACIERTOS[paso];
+      paso++; localStorage.setItem("ehRegalosPaso", paso);
+      if (o.anim) o.anim(o, o.t);
+      espera(() => { pintarPista(true); confeti(60); abrirHoja(a.t, [el("p", { textContent: a.c }), el("p", { className: "nota", textContent: a.nota }), el("button", { className: "btn", textContent: "Ver la siguiente pista", onclick: cerrarHoja })], volverAlCentro, { img: id, clase: "oro", etiqueta: `Pista ${paso - 1 + 1} de 3 resuelta`, etiquetaClase: "verde" }); });
+    } else {
+      paso = 3; localStorage.setItem("ehRegalosPaso", paso);
+      sobre.visible = true; sobreT = 0;
+      setTimeout(() => { pintarPista(true); confeti(); agotado ? sobreVacio() : formulario(); }, 1200);
+    }
+    return;
+  }
+  if (paso >= 3 && id === "escalon") { espera(() => (reclamado ? mostrarResultado(reclamado) : agotado ? sobreVacio() : formulario())); return; }
+  espera(() => abrirHoja(NOMBRES[id] || "Nada por aquí", [el("p", { textContent: TEXTOS[id] || "Nada." }), botonCerrar()], volverAlCentro, { img: id, etiqueta: "Aquí no está" }));
+}
+let sobreT = -1;
+
+/* ================= Bucle ================= */
+const reloj = new THREE.Clock();
+const suave = (t) => t * t * (3 - 2 * t);
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(reloj.getDelta(), 0.05);
+  const ahora = performance.now();
+  if (foco) {
+    const k = Math.min(1, (ahora - foco.t0) / foco.ms), s = suave(k);
+    camera.position.lerpVectors(foco.p0, foco.p1, s);
+    yaw = foco.y0 + (foco.y1 - foco.y0) * s; pitch = foco.q0 + (foco.q1 - foco.q0) * s;
+    if (k >= 1) foco = null;
+  }
+  camera.rotation.set(pitch, yaw, 0);
+  for (const o of Object.values(objetos)) {
+    if (o.t !== o.meta) {
+      o.t = THREE.MathUtils.clamp(o.t + Math.sign(o.meta - o.t) * dt * (o.pulso ? 1.3 : 2.2), 0, 1);
+      if (Math.abs(o.meta - o.t) < 0.02) o.t = o.meta;
+      if (o.anim) o.anim(o, o.pulso ? o.t : suave(o.t));
+      if (o.vuelta && o.t === 1) { o.vuelta = false; o.t = 0; o.meta = 0; if (o.anim) o.anim(o, 0); }
+    }
+    if (o.meneo > 0) {
+      o.meneo = Math.max(0, o.meneo - dt * 2);
+      o.grupo.rotation.z = Math.sin(o.meneo * 20) * 0.025 * o.meneo + (o.id === "cuadro" ? -0.045 : 0);
+    }
+  }
+  if (sobre.visible) {
+    if (sobreT >= 0 && sobreT < 1) sobreT = Math.min(1, sobreT + dt * 1.2);
+    const s = sobreT < 0 ? 1 : suave(sobreT);
+    sobre.position.y = 0.22 + s * 0.2 + Math.sin(ahora / 400) * 0.02;
+    sobre.rotation.y += dt * 1.2;
+    sobre.scale.setScalar(0.3 + 0.7 * s);
+    sobre.userData.brillo.intensity = 1.5 + Math.sin(ahora / 300) * 0.4;
+  }
+  renderer.render(scene, camera);
+});
+
+/* ================= Arranque ================= */
+pintarPista();
+for (const [id, desde] of [["nevera", 1], ["ultrasonidos", 2]]) if (paso >= desde) { const o = objetos[id]; o.t = o.meta = 1; o.anim(o, 1); }
+if (paso >= 3) { sobre.visible = true; sobreT = -1; }
+const entrar = $("entrar");
+entrar.disabled = false; entrar.textContent = "Entrar en la consulta";
+window.__consultaLista = true;
+for (const n of [...Object.keys(objetos), "sobre", "check", "arena", "regalo", "regalo-abierto"]) { const i = new Image(); i.src = `iconos/${n}.webp`; }
+entrar.onclick = () => { $("portada").classList.add("oculta"); sessionStorage.setItem("ehRegalosDentro", "1"); setTimeout(quitarAyuda, 9000); setTimeout(() => { if (agotado) avisoAgotado(); }, 900); };
+if (sessionStorage.getItem("ehRegalosDentro")) $("portada").classList.add("oculta");
+estado();
+setInterval(estado, 15000);
+
+window.__juego = { tocar, cerrarHoja, objetos, mirar: (y, p) => { foco = null; yaw = y; pitch = p; camera.position.copy(CENTRO); }, estado: () => ({ paso, hoja: $("hojaT").textContent, pista: $("pistaN").textContent }) };
+</script>
+</body>
+</html>
