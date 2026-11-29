@@ -42,7 +42,10 @@
   .premio { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px 3px 3px; }
   .premio img { width: 22px; height: 22px; border-radius: 50%; background: #fff; display: block; }
   .premio small { display: none; font: 700 11px/1 Manrope, sans-serif; color: #fff; }
-  .premio.cogido { background: rgba(10,31,77,.82); color: #8fa0c8; box-shadow: inset 0 0 0 1px #33457a; }
+  .premio.plata { background: linear-gradient(180deg, #e4e8ee, #b9c0cb); }
+  .premio.bronce { background: linear-gradient(180deg, #dc9a66, #b46c37); color: #2a1406; }
+  .premio:not(.plata):not(.bronce) { background: linear-gradient(180deg, #e6c55a, #c9a22e); }
+  .premio.cogido { background: rgba(10,31,77,.82) !important; color: #8fa0c8; box-shadow: inset 0 0 0 1px #33457a; }
   .premio.cogido b { text-decoration: line-through; font-weight: 600; }
   .premio.cogido .ok { display: grid; }
   .premio.cogido small { display: inline; }
@@ -130,7 +133,7 @@
   <div class="barra">
     <div class="logo">Evidence<span>Hub</span></div>
     <div class="marcador" id="marcador" aria-live="polite">
-      <span class="premio" data-p="1"><img src="iconos/regalo.webp" alt=""><span class="ok" aria-hidden="true">✓</span><b>3 meses</b><small></small></span><span class="premio" data-p="2"><img src="iconos/regalo.webp" alt=""><span class="ok" aria-hidden="true">✓</span><b>2 meses</b><small></small></span><span class="premio" data-p="3"><img src="iconos/regalo.webp" alt=""><span class="ok" aria-hidden="true">✓</span><b>1 mes</b><small></small></span>
+      <span class="premio" data-p="1"><img src="iconos/regalo.webp" alt=""><span class="ok" aria-hidden="true">✓</span><b>3 meses</b><small></small></span><span class="premio plata" data-p="2"><img src="iconos/regalo-plata.webp" alt=""><span class="ok" aria-hidden="true">✓</span><b>2 meses</b><small></small></span><span class="premio bronce" data-p="3"><img src="iconos/regalo-bronce.webp" alt=""><span class="ok" aria-hidden="true">✓</span><b>1 mes</b><small></small></span>
     </div>
   </div>
   <div class="pista" id="pista" aria-live="polite">
@@ -252,6 +255,19 @@ async function rpc(nombre, cuerpo) {
   return res.json();
 }
 let ganadores = [];          // nombres de pila, por puesto
+// Cada premio tiene su metal: el sobre del escalón toma el color del mejor premio que quede.
+const METALES = {
+  1: { nombre: "dorado", meses: "3 meses", c: "#d4af37", solapa: "#b8962c", brillo: "#ffd76a", emisivo: "#6b5310", sufijo: "" },
+  2: { nombre: "plateado", meses: "2 meses", c: "#c3c9d3", solapa: "#9aa2b0", brillo: "#e6eeff", emisivo: "#3d434d", sufijo: "-plata" },
+  3: { nombre: "de bronce", meses: "1 mes", c: "#c0773f", solapa: "#99592b", brillo: "#ffb07a", emisivo: "#5a2f12", sufijo: "-bronce" },
+};
+let libre = 1;               // el mejor premio que queda
+function pintarSobre() {
+  if (typeof sobre === "undefined" || !sobre) return;
+  const m = METALES[libre] || METALES[1];
+  const [p, sol] = sobre.userData.papel;
+  p.color.set(m.c); p.emissive.set(m.emisivo); sol.color.set(m.solapa); sobre.userData.brillo.color.set(m.brillo);
+}
 let agotado = false, avisado = false;
 async function estado() {
   try {
@@ -269,6 +285,7 @@ async function estado() {
       p.title = cogido ? `Encontrado por ${nombre || "alguien"}` : "Aún sin encontrar";
     }
     agotado = filas.length > 0 && filas.every((f) => f.cogido);
+    const primero = filas.find((f) => !f.cogido); libre = primero ? Number(primero.puesto) : 3; pintarSobre();
     if (agotado) { pintarPista(); avisoAgotado(); }
   } catch {}
 }
@@ -307,7 +324,8 @@ function formulario() {
       err.textContent = "No hay conexión. Vuelve a intentarlo, que el regalo sigue ahí."; enviar.disabled = false; enviar.textContent = "¡Es mío!";
     }
   };
-  abrirHoja("¡Un sobre dorado en el escalón!", [el("p", { textContent: "Alfredson y sus excéntricos en escalón: lo tenías. Dentro del sobre pone «Evidence Hub Pro». Corre, que hay más gente buscando." }), form], volverAlCentro, { img: "sobre", clase: "oro", etiqueta: "¡Lo has encontrado!" });
+  const m = METALES[libre] || METALES[1];
+  abrirHoja(`¡Un sobre ${m.nombre} en el escalón!`, [el("p", { textContent: `Alfredson y sus excéntricos en escalón: lo tenías. Dentro del sobre pone «Evidence Hub Pro · ${m.meses}». Corre, que hay más gente buscando y el que deje antes sus datos se lo queda.` }), form], volverAlCentro, { img: "sobre" + m.sufijo, clase: "oro", etiqueta: "¡Lo has encontrado!" });
 }
 function mostrarResultado(r) {
   const meses = r.meses === 1 ? "1 mes" : `${r.meses} meses`;
@@ -339,7 +357,8 @@ function mostrarAgotado() {
 }
 function comoFunciona() {
   const pasos = [
-    ["Hay <b>tres regalos</b> de Evidence Hub Pro: 3 meses para el primero que encuentre el sobre dorado, 2 para el segundo y 1 para el tercero."],
+    ["Hay <b>tres regalos</b> de Evidence Hub Pro: 3 meses para el primero que encuentre el sobre, 2 para el segundo y 1 para el tercero."],
+    ["El sobre cambia de color según el regalo que quede: <b>dorado</b> (3 meses), <b>plateado</b> (2 meses) o <b>de bronce</b> (1 mes)."],
     ["Para llegar al sobre resuelves <b>tres pistas</b>, una detrás de otra. Cada una te lleva a la siguiente. Puedes buscar las respuestas donde quieras."],
     ["Cuando encuentres el sobre, dejas tu <b>nombre y tu email</b>. El que llega antes se queda el mejor regalo que quede."],
     ["<b>Un regalo por persona</b>: con el mismo email no se puede ganar dos veces."],
@@ -538,46 +557,30 @@ function objeto(id, grupo, opciones = {}) { scene.add(grupo); return registrar(i
   g.position.set(0.45, 0, -FO / 2 + 0.55);
   objeto("camilla", g, { toggle: true, anim: (o, t) => { pivote.rotation.z = t * 2.6; } });
 }
-{ // Zapatilla abandonada, asomando por debajo de la camilla (perfil de zapatilla extruido, con suela, raya, cuello y cordones)
+{ // Zapatilla abandonada, asomando por debajo de la camilla: piezas redondeadas, tamaño real (unos 27 cm)
   const g = new THREE.Group();
-  const blanco = mat("#eee8da", { roughness: 0.85 }), suela = mat("#fbfaf6", { roughness: 0.7 }), azul = mat("#1d3f8f", { roughness: 0.55 }), cordon = mat("#ffffff", { roughness: 0.9 }), hueco = mat("#3a3530", { roughness: 1 });
-  const extruir = (pintar, fondo, bisel, material) => {
-    const forma = new THREE.Shape(); pintar(forma);
-    const geo = new THREE.ExtrudeGeometry(forma, { depth: fondo, bevelEnabled: true, bevelThickness: bisel, bevelSize: bisel, bevelSegments: 4, curveSegments: 18 });
-    geo.translate(0, 0, -fondo / 2);
-    return sombra(new THREE.Mesh(geo, material));
-  };
-  // Empeine: talón alto, cuello hundido, lengüeta y caída hasta la puntera
-  g.add(extruir((p) => {
-    p.moveTo(-0.148, 0.03); p.lineTo(-0.152, 0.085);
-    p.quadraticCurveTo(-0.15, 0.118, -0.118, 0.114);
-    p.quadraticCurveTo(-0.075, 0.098, -0.045, 0.104);
-    p.quadraticCurveTo(-0.025, 0.134, 0.004, 0.122);
-    p.lineTo(0.085, 0.074);
-    p.quadraticCurveTo(0.148, 0.06, 0.152, 0.03);
-    p.lineTo(-0.148, 0.03);
-  }, 0.066, 0.014, blanco));
-  // Mediasuela blanca con la puntera levantada y suela azul debajo
-  const perfilSuela = (alto) => (p) => { p.moveTo(-0.162, 0); p.lineTo(0.14, 0); p.quadraticCurveTo(0.172, 0.004, 0.17, alto); p.lineTo(-0.162, alto); p.lineTo(-0.162, 0); };
-  g.add(en(extruir(perfilSuela(0.034), 0.086, 0.006, suela), 0, 0.008, 0));
-  g.add(extruir(perfilSuela(0.01), 0.088, 0.006, azul));
-  // Rayas azules en los dos costados
-  for (const z of [0.048, -0.048]) {
-    const r = extruir((p) => { p.moveTo(-0.07, 0.045); p.lineTo(-0.035, 0.045); p.lineTo(0.035, 0.095); p.lineTo(0.0, 0.095); p.lineTo(-0.07, 0.045); }, 0.004, 0.002, azul);
-    r.position.z = z; g.add(r);
-    const t = extruir((p) => { p.moveTo(-0.135, 0.04); p.lineTo(-0.105, 0.04); p.lineTo(-0.105, 0.1); p.lineTo(-0.135, 0.1); p.lineTo(-0.135, 0.04); }, 0.004, 0.002, azul);
-    t.position.z = z; g.add(t);
+  const lona = mat("#f1ece2", { roughness: 0.8 }), suela = mat("#ffffff", { roughness: 0.6 }), azul = mat("#1d3f8f", { roughness: 0.5 }), cordon = mat("#ffffff", { roughness: 0.9 }), hueco = mat("#2f2a26", { roughness: 1 });
+  const media = (rx, ry, rz, material) => { const m = sombra(new THREE.Mesh(new THREE.SphereGeometry(1, 36, 18, 0, Math.PI * 2, 0, Math.PI / 2), material)); m.scale.set(rx, ry, rz); return m; };
+  const capsula = (r, largo, material) => { const m = sombra(new THREE.Mesh(new THREE.CapsuleGeometry(r, largo, 8, 24), material)); m.rotation.z = Math.PI / 2; return m; };
+  // Suela azul y mediasuela blanca, como cápsulas aplastadas
+  const s1 = capsula(0.024, 0.225, azul); s1.scale.set(0.32, 1, 2.0); g.add(en(s1, 0, 0.007, 0));
+  const s2 = capsula(0.024, 0.22, suela); s2.scale.set(0.62, 1, 1.9); g.add(en(s2, 0, 0.02, 0));
+  // Empeine: cúpula alargada + talón más alto
+  g.add(en(media(0.118, 0.058, 0.041, lona), 0.012, 0.03, 0));
+  g.add(en(media(0.058, 0.082, 0.042, lona), -0.07, 0.03, 0));
+  // Boca de la zapatilla y ribete azul del talón
+  const boca = esf(1, hueco, 24); boca.scale.set(0.04, 0.006, 0.026); boca.rotation.z = -0.12; g.add(en(boca, -0.068, 0.108, 0));
+  const talon = media(0.02, 0.05, 0.03, azul); talon.rotation.z = 0.15; g.add(en(talon, -0.118, 0.035, 0));
+  // Raya azul a cada lado
+  for (const z of [1, -1]) { const r = esf(1, azul, 20); r.scale.set(0.05, 0.011, 0.004); r.rotation.set(0, 0, 0.55); g.add(en(r, -0.005, 0.058, z * 0.04)); }
+  // Lengüeta y cordones
+  const lengua = media(0.03, 0.022, 0.024, lona); lengua.rotation.z = 0.5; g.add(en(lengua, -0.028, 0.086, 0));
+  for (let k = 0; k < 3; k++) {
+    const x = 0.0 + k * 0.022, y = 0.03 + 0.058 * Math.sqrt(Math.max(0, 1 - ((x - 0.012) / 0.118) ** 2));
+    const c = cil(0.0035, 0.0035, 0.06, cordon, 8); c.rotation.x = Math.PI / 2; c.rotation.y = 0; g.add(en(c, x, y + 0.003, 0));
   }
-  // Boca de la zapatilla
-  const boca = esf(1, hueco, 20); boca.scale.set(0.05, 0.008, 0.03); g.add(en(boca, -0.085, 0.112, 0));
-  // Cordones cruzando la lengüeta y uno suelto por el suelo
-  for (let i = 0; i < 4; i++) {
-    const x = 0.012 + i * 0.019, y = 0.126 - (x - 0.004) * 0.58;
-    const c = caja(0.008, 0.007, 0.082, cordon, 0.003); c.rotation.z = -0.52; g.add(en(c, x, y + 0.016, 0));
-  }
-  const suelto = caja(0.13, 0.005, 0.008, cordon, 0.002); suelto.rotation.set(0, 0.7, -0.35); g.add(en(suelto, 0.02, 0.05, 0.085));
-  const punta = caja(0.11, 0.005, 0.008, cordon, 0.002); punta.rotation.y = 0.2; g.add(en(punta, 0.1, 0.004, 0.13));
-  g.position.set(0.0, 0, -FO / 2 + 0.95); g.rotation.y = 0.22; g.scale.set(1.5, 1.75, 1.4);
+  const suelto = cil(0.003, 0.003, 0.11, cordon, 8); suelto.rotation.set(Math.PI / 2, 0, 0.9); g.add(en(suelto, 0.05, 0.004, 0.075));
+  g.position.set(0.05, 0, -FO / 2 + 0.95); g.rotation.y = 0.35; g.scale.setScalar(1.15);
   objeto("zapatilla", g);
 }
 { // Taburete
@@ -776,8 +779,11 @@ let sobre;
   g.add(en(caja(0.75, 0.2, 0.42, mat("#ffffff", { map: mad, roughness: 0.55 }), 0.025), 0, 0.1, 0));
   g.add(en(caja(0.68, 0.012, 0.36, mat("#2c3340", { roughness: 0.9 }), 0.004), 0, 0.205, 0));
   sobre = new THREE.Group();
-  sobre.add(caja(0.26, 0.012, 0.17, M.oro, 0.004));
-  const solapa = sombra(new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.08, 3), mat("#b8962c", { roughness: 0.35, metalness: 0.5 }))); solapa.rotation.set(-Math.PI / 2, 0, Math.PI); solapa.scale.set(1, 1, 0.08); solapa.position.set(0, 0.008, -0.03); sobre.add(solapa);
+  const papelSobre = mat("#d4af37", { roughness: 0.3, metalness: 0.6, emissive: "#6b5310", emissiveIntensity: 0.25 });
+  const papelSolapa = mat("#b8962c", { roughness: 0.35, metalness: 0.5 });
+  sobre.add(caja(0.26, 0.012, 0.17, papelSobre, 0.004));
+  sobre.userData.papel = [papelSobre, papelSolapa];
+  const solapa = sombra(new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.08, 3), papelSolapa)); solapa.rotation.set(-Math.PI / 2, 0, Math.PI); solapa.scale.set(1, 1, 0.08); solapa.position.set(0, 0.008, -0.03); sobre.add(solapa);
   const brillo = new THREE.PointLight("#ffd76a", 0, 1.4, 2); brillo.position.y = 0.2; sobre.add(brillo);
   sobre.userData.brillo = brillo;
   sobre.position.set(0, 0.22, 0); sobre.visible = false; g.add(sobre);
@@ -990,7 +996,7 @@ if (paso >= 3) { sobre.visible = true; sobreT = -1; }
 const entrar = $("entrar");
 entrar.disabled = false; entrar.textContent = "Entrar en la consulta";
 window.__consultaLista = true;
-for (const n of [...Object.keys(objetos), "sobre", "check", "arena", "regalo", "regalo-abierto"]) { const i = new Image(); i.src = `iconos/${n}.webp`; }
+for (const n of [...Object.keys(objetos), "sobre", "sobre-plata", "sobre-bronce", "check", "arena", "regalo", "regalo-plata", "regalo-bronce", "regalo-abierto"]) { const i = new Image(); i.src = `iconos/${n}.webp`; }
 entrar.onclick = () => { $("portada").classList.add("oculta"); sessionStorage.setItem("ehRegalosDentro", "1"); setTimeout(quitarAyuda, 9000); setTimeout(() => { if (agotado) avisoAgotado(); }, 900); };
 if (sessionStorage.getItem("ehRegalosDentro")) $("portada").classList.add("oculta");
 estado();
