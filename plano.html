@@ -29,7 +29,7 @@
   .logo span { color: var(--oro); }
   .marcador { margin-left: auto; display: flex; gap: 6px; }
   .premio { font: 700 12px/1 Manrope, sans-serif; padding: 6px 8px; border-radius: 999px; background: var(--oro); color: var(--noche); white-space: nowrap; transition: all .4s; }
-  .premio.cogido { background: transparent; color: #8090b8; text-decoration: line-through; box-shadow: inset 0 0 0 1px #33457a; }
+  .premio.cogido { background: #1f9d55; color: #fff; box-shadow: inset 0 0 0 1px #33457a; }
 
   /* Pista */
   .pista { margin: 0 12px 10px; padding: 12px 14px; border-radius: 14px; background: var(--papel); box-shadow: 0 2px 0 var(--oro) inset; }
@@ -319,10 +319,7 @@
 </div>
 
 <div class="fuentes">
-  Fuentes de las pistas: Dubois B, Esculier JF. <a href="https://doi.org/10.1136/bjsports-2019-101253" target="_blank" rel="noopener">Soft-tissue injuries simply need PEACE and LOVE</a>. Br J Sports Med 2020;54:72-73 ·
-  NICE. <a href="https://www.nice.org.uk/guidance/ng59" target="_blank" rel="noopener">Low back pain and sciatica in over 16s (NG59)</a>, 2016 ·
-  Alfredson H et al. <a href="https://doi.org/10.1177/03635465980260030301" target="_blank" rel="noopener">Heavy-load eccentric calf muscle training for the treatment of chronic Achilles tendinosis</a>. Am J Sports Med 1998;26:360-366.<br>
-  Bases: un premio por persona; ganan los tres primeros en encontrar el regalo y dejar sus datos. El Pro se activa en la cuenta de Evidence Hub con ese email. Organiza FisioIA.
+  <b>Cómo funcionan los regalos.</b> Hay tres regalos de Evidence Hub Pro: 3 meses para el primero que encuentre el sobre dorado, 2 para el segundo y 1 para el tercero. Se llega al sobre resolviendo tres pistas seguidas. Al encontrarlo dejas tu nombre y tu email, y el que llega antes se queda el mejor regalo que quede. Un regalo por persona (con el mismo email no se gana dos veces). Activamos el Pro en tu cuenta de Evidence Hub con ese email; si no tienes cuenta, créala con el mismo. Arriba ves qué regalos quedan y quién los ha encontrado.
 </div>
 
 <div class="hoja" id="hoja" role="dialog" aria-modal="false" aria-labelledby="hojaT">
@@ -429,7 +426,7 @@ function formulario() {
   const form = el("form", {},
     el("label", { htmlFor: "fNombre", textContent: "Tu nombre" }), nombre,
     el("label", { htmlFor: "fEmail", textContent: "Tu email (con el que usarás Evidence Hub)" }), email,
-    el("p", { className: "legal", textContent: "Usamos tu nombre y tu email solo para activarte el premio en Evidence Hub. Nada de listas ni de spam." }),
+    el("p", { className: "legal", textContent: "Usamos tu email solo para activarte el premio en Evidence Hub. Nada de listas ni de spam. Si ganas, tu nombre de pila saldrá arriba como «encontrado por»." }),
     err, enviar);
   form.onsubmit = async (ev) => {
     ev.preventDefault();
@@ -477,7 +474,13 @@ async function rpc(nombre, cuerpo) {
 async function estado() {
   try {
     const filas = await rpc("regalos_estado", {});
-    for (const f of filas) document.querySelector(`.premio[data-p="${Number(f.puesto)}"]`)?.classList.toggle("cogido", Boolean(f.cogido));
+    for (const f of filas) {
+      const p = document.querySelector(`.premio[data-p="${Number(f.puesto)}"]`); if (!p) continue;
+      if (!p.dataset.txt) p.dataset.txt = p.textContent;
+      p.classList.toggle("cogido", Boolean(f.cogido));
+      p.textContent = f.cogido ? `✓ ${f.ganador ? String(f.ganador) : p.dataset.txt}` : p.dataset.txt;
+      p.title = f.cogido ? `${p.dataset.txt}: encontrado por ${f.ganador || "alguien"}` : "";
+    }
   } catch {}
 }
 

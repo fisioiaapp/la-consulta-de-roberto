@@ -39,7 +39,21 @@
   .logo span { color: var(--oro); }
   .marcador { margin-left: auto; display: flex; gap: 5px; }
   .premio { font: 700 11.5px/1 Manrope, sans-serif; padding: 6px 8px; border-radius: 999px; background: var(--oro); color: var(--noche); white-space: nowrap; transition: all .4s; text-shadow: none; box-shadow: 0 2px 10px rgba(0,0,0,.25); }
-  .premio.cogido { background: rgba(10,31,77,.75); color: #8fa0c8; text-decoration: line-through; box-shadow: inset 0 0 0 1px #33457a; }
+  .premio { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px 3px 3px; }
+  .premio img { width: 22px; height: 22px; border-radius: 50%; background: #fff; display: block; }
+  .premio small { display: none; font: 700 11px/1 Manrope, sans-serif; color: #fff; }
+  .premio.cogido { background: rgba(10,31,77,.82); color: #8fa0c8; box-shadow: inset 0 0 0 1px #33457a; }
+  .premio.cogido b { text-decoration: line-through; font-weight: 600; }
+  .premio.cogido .ok { display: grid; }
+  .premio.cogido small { display: inline; }
+  .premio .ok { display: none; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #1f9d55; color: #fff; font: 800 13px/1 Manrope, sans-serif; }
+  .premio.cogido img { display: none; }
+  .premio.recien { animation: latido .9s; }
+  @media (max-width: 560px) { .barra { flex-wrap: wrap; row-gap: 8px; } .marcador { margin-left: 0; width: 100%; } .premio { padding-right: 8px; } }
+  .hoja ul.como { margin: 0 0 14px; padding: 0; list-style: none; }
+  .hoja ul.como li { position: relative; padding: 0 0 10px 30px; font: 400 15.5px/1.45 'Source Serif 4', Georgia, serif; color: var(--gris); }
+  .hoja ul.como li::before { content: attr(data-n); position: absolute; left: 0; top: 1px; width: 21px; height: 21px; border-radius: 50%; background: var(--oro); color: var(--noche); font: 800 12px/21px Manrope, sans-serif; text-align: center; }
+  .hoja ul.como b { color: var(--texto); }
   .pista { pointer-events: auto; margin-top: 10px; padding: 11px 14px 12px; border-radius: 14px; background: rgba(250,248,243,.94); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 2px 0 var(--oro) inset, 0 10px 30px rgba(0,0,0,.25); max-width: 560px; }
   .pista .n { font: 700 10.5px/1 Manrope, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--oro-oscuro); }
   .pista p { margin: 6px 0 0; font: 400 16px/1.38 'Source Serif 4', Georgia, serif; }
@@ -116,7 +130,7 @@
   <div class="barra">
     <div class="logo">Evidence<span>Hub</span></div>
     <div class="marcador" id="marcador" aria-live="polite">
-      <span class="premio" data-p="1">3 meses</span><span class="premio" data-p="2">2 meses</span><span class="premio" data-p="3">1 mes</span>
+      <span class="premio" data-p="1"><img src="iconos/regalo.webp" alt=""><span class="ok" aria-hidden="true">✓</span><b>3 meses</b><small></small></span><span class="premio" data-p="2"><img src="iconos/regalo.webp" alt=""><span class="ok" aria-hidden="true">✓</span><b>2 meses</b><small></small></span><span class="premio" data-p="3"><img src="iconos/regalo.webp" alt=""><span class="ok" aria-hidden="true">✓</span><b>1 mes</b><small></small></span>
     </div>
   </div>
   <div class="pista" id="pista" aria-live="polite">
@@ -126,7 +140,7 @@
 </div>
 
 <div class="ayuda" id="ayuda">👆 Arrastra para mirar · toca para examinar</div>
-<button class="info" id="info">Fuentes y bases</button>
+<button class="info" id="info">¿Cómo funciona?</button>
 <button class="volver" id="volver" hidden>↺ Al centro</button>
 
 <div class="hoja" id="hoja" role="dialog" aria-modal="false" aria-labelledby="hojaT">
@@ -172,6 +186,7 @@ const TEXTOS = {
   bata: "En el bolsillo de la bata: tres bolígrafos sin tinta y un ticket del Mercadona. Juanmi, por favor.",
   esqueleto: "El esqueleto te mira. Le falta un metacarpiano desde 2019 y nadie sabe dónde está.",
   maceta: "Un poto. Sobrevive a todo, como los bonos de diez sesiones.",
+  zapatilla: "Una zapatilla del 43, con el cordón desatado y sin su pareja. Si es tuya, pasa a por ella en horario de consulta.",
   camilla: "Debajo de la camilla, una zapatilla de un paciente de 2022. Nadie ha vuelto a por ella.",
   taburete: "Un taburete con ruedas, para ir del ordenador a la camilla sin levantarse. Un clásico.",
   fitball: "Lo tocas y rueda un poco. Muy bonito, pero aquí no hay nada.",
@@ -193,7 +208,7 @@ const TEXTOS = {
 };
 const NOMBRES = {
   ventana: "La ventana", cuadro: "El título", poster: "El póster", bata: "La bata", esqueleto: "El esqueleto", maceta: "El poto",
-  camilla: "La camilla", taburete: "El taburete", fitball: "El fitball", rodillo: "El rodillo", ultrasonidos: "El ultrasonidos",
+  camilla: "La camilla", zapatilla: "La zapatilla", taburete: "El taburete", fitball: "El fitball", rodillo: "El rodillo", ultrasonidos: "El ultrasonidos",
   ordenador: "El ordenador", cajon1: "Cajón de arriba", cajon2: "Cajón del medio", cajon3: "Cajón de abajo", nevera: "La nevera",
   papelera: "La papelera", silla: "La silla", escalon: "El escalón", puerta: "La puerta", pesas: "Las pesas", reloj: "El reloj", banco: "El banco", lamina: "La lámina",
 };
@@ -236,11 +251,37 @@ async function rpc(nombre, cuerpo) {
   if (!res.ok) throw new Error(String(res.status));
   return res.json();
 }
+let ganadores = [];          // nombres de pila, por puesto
+let agotado = false, avisado = false;
 async function estado() {
   try {
     const filas = await rpc("regalos_estado", {});
-    for (const f of filas) document.querySelector(`.premio[data-p="${Number(f.puesto)}"]`)?.classList.toggle("cogido", Boolean(f.cogido));
+    ganadores = [];
+    for (const f of filas) {
+      const p = document.querySelector(`.premio[data-p="${Number(f.puesto)}"]`);
+      if (!p) continue;
+      const cogido = Boolean(f.cogido), nombre = f.ganador ? String(f.ganador) : "";
+      if (cogido) ganadores.push(nombre || "alguien");
+      if (cogido && !p.classList.contains("cogido") && p.dataset.visto) { p.classList.remove("recien"); void p.offsetWidth; p.classList.add("recien"); }
+      p.dataset.visto = "1";
+      p.classList.toggle("cogido", cogido);
+      p.querySelector("small").textContent = cogido ? (nombre || "encontrado") : "";
+      p.title = cogido ? `Encontrado por ${nombre || "alguien"}` : "Aún sin encontrar";
+    }
+    agotado = filas.length > 0 && filas.every((f) => f.cogido);
+    if (agotado) avisoAgotado();
   } catch {}
+}
+function listaNombres(ns) { return ns.length > 1 ? ns.slice(0, -1).join(", ") + " y " + ns[ns.length - 1] : ns[0] || ""; }
+function avisoAgotado() {
+  if (avisado || reclamado || !$("portada").classList.contains("oculta") || $("hoja").classList.contains("visible")) return;
+  avisado = true;
+  abrirHoja("Los tres regalos ya tienen dueño", [
+    el("p", { textContent: `Se los han llevado ${listaNombres(ganadores)}. Ya no queda ninguno, lo sentimos.` }),
+    el("p", { textContent: "Pero la consulta sigue abierta: date un paseo, abre cajones, molesta al esqueleto… y resuelve las pistas por la gloria, si te apetece." }),
+    el("p", { className: "nota", textContent: "Y estate atento al grupo, que Juanmi ya anda pensando dónde esconder los próximos." }),
+    botonCerrar("Darme un paseo"),
+  ], null, { img: "regalo-abierto", etiqueta: "Regalos agotados" });
 }
 
 function formulario() {
@@ -251,7 +292,7 @@ function formulario() {
   const form = el("form", {},
     el("label", { htmlFor: "fNombre", textContent: "Tu nombre" }), nombre,
     el("label", { htmlFor: "fEmail", textContent: "Tu email (con el que usarás Evidence Hub)" }), email,
-    el("p", { className: "legal", textContent: "Usamos tu nombre y tu email solo para activarte el premio en Evidence Hub. Nada de listas ni de spam." }),
+    el("p", { className: "legal", textContent: "Usamos tu email solo para activarte el premio en Evidence Hub. Nada de listas ni de spam. Si ganas, tu nombre de pila saldrá arriba como «encontrado por»." }),
     err, enviar);
   form.onsubmit = async (ev) => {
     ev.preventDefault();
@@ -281,15 +322,24 @@ function mostrarResultado(r) {
 }
 function mostrarAgotado() {
   abrirHoja("Por los pelos…", [
-    el("p", { textContent: "Lo has encontrado, pero los tres regalos ya tienen dueño. Lo que sí tienes gratis es Evidence Hub: pregúntale lo que quieras como lo harías en consulta." }),
+    el("p", { textContent: `Lo has encontrado, pero los tres regalos ya tienen dueño${ganadores.length ? ": se los han llevado " + listaNombres(ganadores) : ""}. Lo que sí tienes gratis es Evidence Hub: pregúntale lo que quieras como lo harías en consulta.` }),
+    el("p", { className: "nota", textContent: "Estate atento al grupo para la próxima, que Juanmi no se cansa de esconder cosas." }),
     el("a", { className: "btn", href: "https://evidencehub.fisioia.app", target: "_blank", rel: "noopener", textContent: "Probar Evidence Hub" }),
     botonCerrar("Cerrar"),
   ], volverAlCentro, { img: "arena", etiqueta: "Se han agotado" });
 }
-function fuentes() {
-  const d = el("div", { className: "fuentes-lista" });
-  d.innerHTML = 'Dubois B, Esculier JF. <a href="https://doi.org/10.1136/bjsports-2019-101253" target="_blank" rel="noopener">Soft-tissue injuries simply need PEACE and LOVE</a>. Br J Sports Med 2020;54:72-73.<br><br>NICE. <a href="https://www.nice.org.uk/guidance/ng59" target="_blank" rel="noopener">Low back pain and sciatica in over 16s (NG59)</a>, 2016.<br><br>Alfredson H et al. <a href="https://doi.org/10.1177/03635465980260030301" target="_blank" rel="noopener">Heavy-load eccentric calf muscle training for the treatment of chronic Achilles tendinosis</a>. Am J Sports Med 1998;26:360-366.<br><br><b>Bases:</b> un premio por persona; ganan los tres primeros en encontrar el regalo y dejar sus datos. El Pro se activa en la cuenta de Evidence Hub con ese email. Organiza FisioIA.';
-  abrirHoja("Fuentes y bases", [d, botonCerrar("Cerrar")]);
+function comoFunciona() {
+  const pasos = [
+    ["Hay <b>tres regalos</b> de Evidence Hub Pro: 3 meses para el primero que encuentre el sobre dorado, 2 para el segundo y 1 para el tercero."],
+    ["Para llegar al sobre resuelves <b>tres pistas</b>, una detrás de otra. Cada una te lleva a la siguiente. Puedes buscar las respuestas donde quieras."],
+    ["Cuando encuentres el sobre, dejas tu <b>nombre y tu email</b>. El que llega antes se queda el mejor regalo que quede."],
+    ["<b>Un regalo por persona</b>: con el mismo email no se puede ganar dos veces."],
+    ["Te activamos el Pro en tu cuenta de Evidence Hub con ese email. Si aún no tienes cuenta, créala con el mismo email y listo."],
+    ["Arriba ves en directo qué regalos quedan y quién los ha encontrado. Cuando se acaben, la consulta sigue abierta para darse un paseo."],
+  ];
+  const ul = el("ul", { className: "como" });
+  pasos.forEach(([t], n) => { const li = el("li"); li.dataset.n = n + 1; li.innerHTML = t; ul.append(li); });
+  abrirHoja("Cómo funcionan los regalos", [ul, botonCerrar("Entendido")], null, { img: "regalo" });
 }
 
 function confeti(cuantos = 150) {
@@ -478,6 +528,20 @@ function objeto(id, grupo, opciones = {}) { scene.add(grupo); return registrar(i
   g.add(en(caja(0.06, 0.008, 0.012, mat("#7a3fa0")), 0.4, 0.78, 0.05));
   g.position.set(0.45, 0, -FO / 2 + 0.55);
   objeto("camilla", g, { toggle: true, anim: (o, t) => { pivote.rotation.z = t * 2.6; } });
+}
+{ // Zapatilla abandonada, asomando por debajo de la camilla
+  const g = new THREE.Group();
+  const blanco = mat("#ece6d8", { roughness: 0.9 }), suela = mat("#f7f5f0", { roughness: 0.8 }), azul = mat("#1d3f8f"), cordon = mat("#faf8f2");
+  g.add(en(caja(0.3, 0.03, 0.11, suela, 0.012), 0, 0.027, 0));
+  g.add(en(caja(0.2, 0.07, 0.1, blanco, 0.03), -0.04, 0.06, 0));
+  const punta = esf(0.055, blanco, 18); punta.scale.set(1.25, 0.75, 0.95); g.add(en(punta, 0.085, 0.045, 0));
+  g.add(en(caja(0.07, 0.09, 0.1, blanco, 0.03), -0.11, 0.075, 0));
+  for (const z of [-0.052, 0.052]) { const r = caja(0.16, 0.022, 0.004, azul, 0.002); r.rotation.z = -0.35; g.add(en(r, -0.02, 0.06, z)); }
+  g.add(en(caja(0.31, 0.012, 0.114, azul, 0.005), 0, 0.006, 0));
+  for (let i = 0; i < 3; i++) g.add(en(caja(0.012, 0.006, 0.07, cordon), 0.0 + i * 0.03, 0.098 - i * 0.008, 0));
+  const suelto = caja(0.16, 0.006, 0.012, cordon); suelto.rotation.y = 0.5; g.add(en(suelto, 0.09, 0.006, 0.09));
+  g.position.set(0.0, 0, -FO / 2 + 0.93); g.rotation.y = 0.45; g.scale.setScalar(1.4);
+  objeto("zapatilla", g);
 }
 { // Taburete
   const g = new THREE.Group();
@@ -816,7 +880,7 @@ function volverAlCentro() {
   $("volver").hidden = true;
 }
 $("volver").onclick = () => { cerrarHoja(); volverAlCentro(); };
-$("info").onclick = fuentes;
+$("info").onclick = comoFunciona;
 
 /* ================= Qué pasa al tocar ================= */
 function tocar(id) {
@@ -889,8 +953,8 @@ if (paso >= 3) { sobre.visible = true; sobreT = -1; }
 const entrar = $("entrar");
 entrar.disabled = false; entrar.textContent = "Entrar en la consulta";
 window.__consultaLista = true;
-for (const n of [...Object.keys(objetos), "sobre", "check", "arena"]) { const i = new Image(); i.src = `iconos/${n}.webp`; }
-entrar.onclick = () => { $("portada").classList.add("oculta"); sessionStorage.setItem("ehRegalosDentro", "1"); setTimeout(quitarAyuda, 9000); };
+for (const n of [...Object.keys(objetos), "sobre", "check", "arena", "regalo", "regalo-abierto"]) { const i = new Image(); i.src = `iconos/${n}.webp`; }
+entrar.onclick = () => { $("portada").classList.add("oculta"); sessionStorage.setItem("ehRegalosDentro", "1"); setTimeout(quitarAyuda, 9000); setTimeout(() => { if (agotado) avisoAgotado(); }, 900); };
 if (sessionStorage.getItem("ehRegalosDentro")) $("portada").classList.add("oculta");
 estado();
 setInterval(estado, 15000);
