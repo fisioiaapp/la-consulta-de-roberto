@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>La consulta de Roberto · Evidence Hub</title>
-<meta name="description" content="Roberto ha escondido tres regalos de Evidence Hub Pro en la consulta. Solo hay tres.">
-<meta property="og:title" content="Roberto ha escondido tres regalos en la consulta">
+<title>La consulta de Juanmi · Evidence Hub</title>
+<meta name="description" content="Juanmi ha escondido tres regalos de Evidence Hub Pro en la consulta. Solo hay tres.">
+<meta property="og:title" content="Juanmi ha escondido tres regalos en la consulta">
 <meta property="og:description" content="3, 2 y 1 meses de Evidence Hub Pro. Solo hay tres. El que llega primero, elige.">
 <meta name="theme-color" content="#0a1f4d">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'%3E%3Crect width='240' height='240' rx='44' fill='%230a1f4d'/%3E%3Ccircle cx='98' cy='108' r='49' fill='none' stroke='%23d4af37' stroke-width='15'/%3E%3Cline x1='134' y1='144' x2='182' y2='192' stroke='%23d4af37' stroke-width='21'/%3E%3C/svg%3E">
@@ -97,11 +97,11 @@
 </head>
 <body>
 
-<canvas id="lienzo" aria-label="La consulta de Roberto en 3D. Arrastra para mirar y toca un objeto para examinarlo."></canvas>
+<canvas id="lienzo" aria-label="La consulta de Juanmi en 3D. Arrastra para mirar y toca un objeto para examinarlo."></canvas>
 
 <section class="portada" id="portada">
   <div class="kicker">Evidence Hub · Comunidad FisioIA</div>
-  <h1>Roberto ha escondido <em>tres regalos</em> en la consulta.</h1>
+  <h1>Juanmi ha escondido <em>tres regalos</em> en la consulta.</h1>
   <p>Y no hay para todos.</p>
   <ul class="reglas">
     <li><b>1.</b> Tres pistas, tres escondites. Cada pista te lleva a la siguiente.</li>
@@ -162,14 +162,14 @@ const PISTAS = [
   "Y el regalo está donde Alfredson (1998) ponía a sus pacientes a bajar el talón despacito.",
 ];
 const ACIERTOS = [
-  { t: "¡Hielo! Bueno, la nevera.", c: "En una bolsa de frío hay una nota pegada con celo:", nota: "«Has visto que el hielo ya ni sale en el acrónimo. PEACE & LOVE: proteger, elevar, evitar antiinflamatorios, comprimir y educar; luego carga, optimismo, vascularización y ejercicio. Toma la siguiente pista». — Roberto" },
-  { t: "Dentro del ultrasonidos…", c: "Levantas la tapa del gel y aparece otra nota:", nota: "«La NICE lo dice claro: para la lumbalgia, ni ultrasonidos, ni TENS, ni interferenciales. Para algo tenía que servir el aparato: es un escondite estupendo». — Roberto" },
+  { t: "¡Hielo! Bueno, la nevera.", c: "En una bolsa de frío hay una nota pegada con celo:", nota: "«Has visto que el hielo ya ni sale en el acrónimo. PEACE & LOVE: proteger, elevar, evitar antiinflamatorios, comprimir y educar; luego carga, optimismo, vascularización y ejercicio. Toma la siguiente pista». — Juanmi" },
+  { t: "Dentro del ultrasonidos…", c: "Levantas la tapa del gel y aparece otra nota:", nota: "«La NICE lo dice claro: para la lumbalgia, ni ultrasonidos, ni TENS, ni interferenciales. Para algo tenía que servir el aparato: es un escondite estupendo». — Juanmi" },
 ];
 const TEXTOS = {
   ventana: "Fuera llueve. Dentro, una búsqueda del tesoro. Sigue.",
-  cuadro: "El título de Roberto. Lo enmarcó él mismo y está torcido desde el primer día.",
-  poster: "Un póster de la columna con un post-it en L5: «aquí duele todo». Firmado: Roberto.",
-  bata: "En el bolsillo de la bata: tres bolígrafos sin tinta y un ticket del Mercadona. Roberto, por favor.",
+  cuadro: "El título de Juanmi. Está torcido desde el primer día.",
+  poster: "Un póster de la columna con un post-it en L5: «aquí duele todo». Firmado: Juanmi.",
+  bata: "En el bolsillo de la bata: tres bolígrafos sin tinta y un ticket del Mercadona. Juanmi, por favor.",
   esqueleto: "El esqueleto te mira. Le falta un metacarpiano desde 2019 y nadie sabe dónde está.",
   maceta: "Un poto. Sobrevive a todo, como los bonos de diez sesiones.",
   camilla: "Levantas la toalla: una horquilla de Marisa y nada más.",
@@ -181,12 +181,12 @@ const TEXTOS = {
   cajon1: "Agujas de punción, contadas. Aquí no se esconde nada, que esto es serio.",
   cajon2: "Hojas de ejercicios impresas. Las mismas desde 2014.",
   cajon3: "Cables. Muchos cables. Ninguno sirve para nada que exista hoy.",
-  nevera: "Bolsas de frío y el táper de Roberto. Nada más.",
-  papelera: "Un borrador de guion de Roberto hecho una bola. Mejor no leerlo.",
+  nevera: "Bolsas de frío y el táper de Juanmi. Nada más.",
+  papelera: "Un borrador de guion de Juanmi hecho una bola. Mejor no leerlo.",
   silla: "Debajo de la silla, un chicle. Ni lo toques.",
   escalon: "Un escalón de madera. Ahora mismo no te dice nada.",
   puerta: "Ni se te ocurra salir sin el regalo.",
-  pesas: "Mancuernas de colores. La roja pesa un kilo; la de Roberto, también.",
+  pesas: "Mancuernas de colores. La roja pesa un kilo; la de Juanmi, también.",
   reloj: "Las nueve menos cuarto. El reloj lleva parado desde el cambio de hora.",
   banco: "Toallas limpias y una caja de guantes. Si buscas regalos, aquí no hay.",
   lamina: "«Pregunta como en consulta. Responde con ciencia.» Alguien ha colgado esto con mucha ilusión.",
@@ -455,7 +455,7 @@ function objeto(id, grupo, opciones = {}) { scene.add(grupo); return registrar(i
   const diploma = textura(512, 360, (c, w, h) => {
     c.fillStyle = "#fffcf2"; c.fillRect(0, 0, w, h); c.strokeStyle = "#c9a54a"; c.lineWidth = 6; c.strokeRect(18, 18, w - 36, h - 36);
     c.fillStyle = "#11265a"; c.font = "italic 34px Georgia"; c.textAlign = "center"; c.fillText("Graduado en Fisioterapia", w / 2, 95);
-    c.font = "bold 40px Georgia"; c.fillText("Roberto", w / 2, 165);
+    c.font = "bold 40px Georgia"; c.fillText("Juanmi", w / 2, 165);
     c.fillStyle = "#b6ae9c"; for (let i = 0; i < 4; i++) c.fillRect(110, 205 + i * 22, w - 220, 6);
     c.fillStyle = "#d4af37"; c.beginPath(); c.arc(w - 90, h - 80, 32, 0, 7); c.fill();
   });
