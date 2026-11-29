@@ -573,11 +573,11 @@ function objeto(id, grupo, opciones = {}) { scene.add(grupo); return registrar(i
   // Cordones cruzando la lengüeta y uno suelto por el suelo
   for (let i = 0; i < 4; i++) {
     const x = 0.012 + i * 0.019, y = 0.126 - (x - 0.004) * 0.58;
-    const c = caja(0.007, 0.006, 0.07, cordon, 0.002); c.rotation.z = -0.52; g.add(en(c, x, y + 0.006, 0));
+    const c = caja(0.008, 0.007, 0.082, cordon, 0.003); c.rotation.z = -0.52; g.add(en(c, x, y + 0.016, 0));
   }
   const suelto = caja(0.13, 0.005, 0.008, cordon, 0.002); suelto.rotation.set(0, 0.7, -0.35); g.add(en(suelto, 0.02, 0.05, 0.085));
   const punta = caja(0.11, 0.005, 0.008, cordon, 0.002); punta.rotation.y = 0.2; g.add(en(punta, 0.1, 0.004, 0.13));
-  g.position.set(0.0, 0, -FO / 2 + 0.93); g.rotation.y = 0.5; g.scale.setScalar(1.45);
+  g.position.set(0.0, 0, -FO / 2 + 0.95); g.rotation.y = 0.22; g.scale.set(1.5, 1.75, 1.4);
   objeto("zapatilla", g);
 }
 { // Taburete
